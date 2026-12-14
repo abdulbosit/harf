@@ -1,0 +1,49 @@
+{
+  "_readme": [
+    "Harf rules. Edit and save this file: Harf reloads it within a couple of seconds.",
+    "rules: what you type -> what appears. The longest match wins, and case is copied: sh -> ш, Sh -> Ш, SH -> Ш.",
+    "wordStart / afterVowel: same, but only at the start of a word / right after one of the 'vowels'.",
+    "The apostrophes ' ` ‘ ’ ʻ ʼ are all the same key here: write them as '.",
+    "Letters with no rule are typed as they are. Order of profiles = order in the menu."
+  ],
+  "profiles": [
+    {
+      "id": "cyrillic",
+      "name": "Ўзбекча (кирилл)",
+      "badge": "ЎЗ",
+      "rules": {
+        "a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "ҳ",
+        "i": "и", "j": "ж", "k": "к", "l": "л", "m": "м", "n": "н", "o": "о",
+        "p": "п", "q": "қ", "r": "р", "s": "с", "t": "т", "u": "у", "v": "в",
+        "x": "х", "y": "й", "z": "з",
+        "c": "ц", "w": "ў",
+        "sh": "ш", "ch": "ч", "o'": "ў", "g'": "ғ",
+        "ya": "я", "yu": "ю", "yo": "ё", "ye": "е", "yo'": "йў",
+        "s'h": "сҳ", "i'": "ы", "''": "ь", "sh''": "щ",
+        "'": "ъ"
+      },
+      "wordStart": { "e": "э" },
+      "afterVowel": { "e": "э" },
+      "vowels": "аеёиоуўэюя"
+    },
+    {
+      "id": "latin",
+      "name": "Oʻzbekcha (lotin)",
+      "badge": "OʻZ",
+      "rules": {
+        "o'": "oʻ", "g'": "gʻ",
+        "'": "ʼ"
+      }
+    },
+    {
+      "id": "new-latin",
+      "name": "Yangi alifbo (ö ğ ş ç)",
+      "badge": "ÖZ",
+      "rules": {
+        "o'": "ö", "g'": "ğ", "sh": "ş", "ch": "ç",
+        "s'h": "sh",
+        "'": "ʼ"
+      }
+    }
+  ]
+}

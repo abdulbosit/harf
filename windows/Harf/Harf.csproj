@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Harf for Windows: a tray app. Targets .NET Framework 4.8, which is built into
+    Windows 10 (1903+) and Windows 11, so Harf.exe is a single small file with nothing to install.
+    It can be built on a Mac or Linux too (the SDK fetches the 4.8 reference assemblies from NuGet).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Harf</AssemblyName>
+    <RootNamespace>Harf</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- made by icon/make-icons.sh -->
+    <ApplicationIcon>..\..\icon\Harf.ico</ApplicationIcon>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>0.1.0</Version>
+    <Product>Harf</Product>
+    <AssemblyTitle>Harf</AssemblyTitle>
+    <Description>Type Uzbek Cyrillic and Latin on an English keyboard</Description>
+    <Copyright>Harf contributors</Copyright>
+    <DebugType>none</DebugType>
+    <!-- The tray icon is Windows Forms; the welcome and settings windows are WPF (both part of .NET Framework 4.8). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <!-- Lets the build run on macOS and Linux too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\shared\profiles.json" LogicalName="Harf.profiles.json" />
+    <EmbeddedResource Include="..\..\shared\strings.json" LogicalName="Harf.strings.json" />
+    <EmbeddedResource Include="..\..\icon\Harf.ico" LogicalName="Harf.Harf.ico" />
+  </ItemGroup>
+</Project>

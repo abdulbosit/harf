@@ -1,0 +1,49 @@
+<UserControl x:Class="Harf.AlphabetPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer Style="{DynamicResource PageScroll}">
+    <StackPanel Margin="32,24,36,32">
+      <!-- Header -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <ContentControl x:Name="BadgeHost" Focusable="False" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
+          <TextBlock x:Name="TitleText" Style="{DynamicResource PageTitle}" FontSize="24" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="CountText" Style="{DynamicResource Subtle}"/>
+        </StackPanel>
+        <TextBlock x:Name="InUseText" Grid.Column="2" Text="{DynamicResource alphabet.inUse}" FontWeight="SemiBold" Foreground="{DynamicResource Teal}"
+                   VerticalAlignment="Center"/>
+        <Button x:Name="UseButton" Grid.Column="2" Content="{DynamicResource alphabet.use}" VerticalAlignment="Center" Click="UseAlphabet"/>
+      </Grid>
+
+      <!-- Type here to see what the rules do -->
+      <Border Style="{DynamicResource SettingCard}" Margin="0,22,0,0" Padding="18,12">
+        <StackPanel>
+          <TextBox x:Name="TestBox" Style="{DynamicResource BareTextBox}" Tag="{DynamicResource alphabet.testPlaceholder}" FontSize="15"
+                   Foreground="{DynamicResource SubtleText}" TextChanged="TestChanged"/>
+          <TextBlock x:Name="TestResult" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" Margin="0,4,0,0"
+                     TextWrapping="Wrap" TextOptions.TextFormattingMode="Ideal"/>
+        </StackPanel>
+      </Border>
+
+      <Grid Margin="0,22,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="280"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="SearchBox" Tag="{DynamicResource alphabet.search}" TextChanged="SearchChanged"/>
+        <Button Grid.Column="2" Margin="12,0,0,0" Content="{DynamicResource alphabet.add}" Style="{DynamicResource AccentButton}" Click="AddRule"/>
+      </Grid>
+
+      <TextBlock x:Name="EmptyText" Style="{DynamicResource Subtle}" HorizontalAlignment="Center" Margin="0,30,0,0" Visibility="Collapsed"/>
+      <StackPanel x:Name="Sections" Margin="0,8,0,0"/>
+
+      <Button x:Name="RestoreButton" Content="{DynamicResource alphabet.restore}" HorizontalAlignment="Right" Margin="0,18,0,0" Click="RestoreOriginal"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

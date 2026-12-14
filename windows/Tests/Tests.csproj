@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs shared/typing-tests.json against the C# engine. Runs anywhere .NET runs (including a Mac). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Whatever .NET this SDK ships with, so it runs without installing another runtime. -->
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>harf-tests</AssemblyName>
+    <RootNamespace>Harf.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

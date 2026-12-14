@@ -1,0 +1,893 @@
+{
+  "_readme": [
+    "Harf's own words (menus, windows, messages) in each language. The Mac and Windows apps both read this file.",
+    "A value for \"ru@mac\" or \"ru@win\" replaces \"ru\" on that system only. Keys starting with mac. or win. are used by one app.",
+    "{0}, {1}… are filled in by the app. A count lists its forms separated by |: English one|other, Russian one|few|many (1, 2–4, 5+), Uzbek one form.",
+    "Uzbek Latin uses ʻ in oʻ and gʻ, and ʼ for the tutuq belgisi."
+  ],
+  "languages": [
+    {
+      "id": "uz-Latn",
+      "name": "Oʻzbekcha"
+    },
+    {
+      "id": "uz-Cyrl",
+      "name": "Ўзбекча"
+    },
+    {
+      "id": "ru",
+      "name": "Русский"
+    },
+    {
+      "id": "en",
+      "name": "English"
+    }
+  ],
+  "strings": {
+    "common.ok": {
+      "en": "OK",
+      "uz-Latn": "OK",
+      "uz-Cyrl": "ОК",
+      "ru": "ОК"
+    },
+    "common.cancel": {
+      "en": "Cancel",
+      "uz-Latn": "Bekor qilish",
+      "uz-Cyrl": "Бекор қилиш",
+      "ru": "Отмена"
+    },
+    "common.back": {
+      "en": "Back",
+      "uz-Latn": "Orqaga",
+      "uz-Cyrl": "Орқага",
+      "ru": "Назад"
+    },
+    "common.continue": {
+      "en": "Continue",
+      "uz-Latn": "Davom etish",
+      "uz-Cyrl": "Давом этиш",
+      "ru": "Продолжить"
+    },
+    "common.done": {
+      "en": "Done",
+      "uz-Latn": "Tayyor",
+      "uz-Cyrl": "Тайёр",
+      "ru": "Готово"
+    },
+    "common.settings": {
+      "en": "Settings",
+      "uz-Latn": "Sozlamalar",
+      "uz-Cyrl": "Созламалар",
+      "ru": "Настройки",
+      "en@mac": "Settings…",
+      "uz-Latn@mac": "Sozlamalar…",
+      "uz-Cyrl@mac": "Созламалар…",
+      "ru@mac": "Настройки…"
+    },
+    "common.on": {
+      "en": "On",
+      "uz-Latn": "Yoqiq",
+      "uz-Cyrl": "Ёқиқ",
+      "ru": "Вкл."
+    },
+    "common.off": {
+      "en": "Off",
+      "uz-Latn": "Oʻchiq",
+      "uz-Cyrl": "Ўчиқ",
+      "ru": "Выкл."
+    },
+    "error.generic": {
+      "en": "Something went wrong.",
+      "uz-Latn": "Nimadir notoʻgʻri ketdi.",
+      "uz-Cyrl": "Нимадир нотўғри кетди.",
+      "ru": "Что-то пошло не так."
+    },
+    "error.readBuiltIn": {
+      "en": "Harf couldn't read its rules file, so it is using the built-in rules.",
+      "uz-Latn": "Harf qoidalar faylini oʻqiy olmadi, shuning uchun oʻrnatilgan qoidalardan foydalanmoqda.",
+      "uz-Cyrl": "Harf қоидалар файлини ўқий олмади, шунинг учун ўрнатилган қоидалардан фойдаланмоқда.",
+      "ru": "Harf не смог прочитать файл правил и использует встроенные правила."
+    },
+    "error.readKept": {
+      "en": "Harf couldn't read your rules, so it kept the previous ones.",
+      "uz-Latn": "Harf qoidalaringizni oʻqiy olmadi, shuning uchun oldingilari qoldirildi.",
+      "uz-Cyrl": "Harf қоидаларингизни ўқий олмади, шунинг учун олдингилари қолдирилди.",
+      "ru": "Harf не смог прочитать ваши правила и оставил прежние."
+    },
+    "language.title": {
+      "en": "Language",
+      "uz-Latn": "Til",
+      "uz-Cyrl": "Тил",
+      "ru": "Язык"
+    },
+    "language.note": {
+      "en": "Changes Harf's menus and windows, not the letters you type.",
+      "uz-Latn": "Harf menyulari va oynalari tili. Siz yozadigan harflarga taʼsir qilmaydi.",
+      "uz-Cyrl": "Harf менюлари ва ойналари тили. Сиз ёзадиган ҳарфларга таъсир қилмайди.",
+      "ru": "Язык меню и окон Harf. На буквы, которые вы печатаете, не влияет."
+    },
+    "welcome.windowTitle": {
+      "en": "Welcome to Harf",
+      "uz-Latn": "Harf dasturiga xush kelibsiz",
+      "uz-Cyrl": "Harf дастурига хуш келибсиз",
+      "ru": "Добро пожаловать в Harf"
+    },
+    "welcome.step.alphabet": {
+      "en": "Choose alphabet",
+      "uz-Latn": "Alifbo tanlash",
+      "uz-Cyrl": "Алифбо танлаш",
+      "ru": "Выбор алфавита"
+    },
+    "welcome.step.try": {
+      "en": "Try it",
+      "uz-Latn": "Sinab koʻring",
+      "uz-Cyrl": "Синаб кўринг",
+      "ru": "Попробуйте"
+    },
+    "welcome.step.a11y": {
+      "en": "Step {0} of {1}: {2}",
+      "uz-Latn": "{0}-qadam, jami {1}: {2}",
+      "uz-Cyrl": "{0}-қадам, жами {1}: {2}",
+      "ru": "Шаг {0} из {1}: {2}"
+    },
+    "welcome.demo.a11y": {
+      "en": "Typing {0} gives {1}",
+      "uz-Latn": "{0} deb yozsangiz, {1} chiqadi",
+      "uz-Cyrl": "{0} деб ёзсангиз, {1} чиқади",
+      "ru": "Если набрать {0}, получится {1}"
+    },
+    "welcome.choose.title": {
+      "en": "Choose what to type",
+      "uz-Latn": "Qaysi alifboda yozasiz?",
+      "uz-Cyrl": "Қайси алифбода ёзасиз?",
+      "ru": "Каким алфавитом писать?"
+    },
+    "welcome.try.body": {
+      "en": "Type in Latin letters. Harf changes them as you go.",
+      "uz-Latn": "Lotin harflarida yozing. Harf ularni darhol oʻgiradi.",
+      "uz-Cyrl": "Лотин ҳарфларида ёзинг. Harf уларни дарҳол ўгиради.",
+      "ru": "Печатайте латиницей. Harf сразу заменяет буквы."
+    },
+    "mac.welcome.step.access": {
+      "en": "Allow access",
+      "uz-Latn": "Ruxsat berish",
+      "uz-Cyrl": "Рухсат бериш",
+      "ru": "Разрешить доступ"
+    },
+    "mac.welcome.setUpLater": {
+      "en": "Set Up Later",
+      "uz-Latn": "Keyinroq sozlash",
+      "uz-Cyrl": "Кейинроқ созлаш",
+      "ru": "Настроить позже"
+    },
+    "mac.access.title": {
+      "en": "Let Harf see your keystrokes",
+      "uz-Latn": "Harf bosilgan tugmalarni koʻra olsin",
+      "uz-Cyrl": "Harf босилган тугмаларни кўра олсин",
+      "ru": "Разрешите Harf видеть нажатия клавиш"
+    },
+    "mac.access.body": {
+      "en": "Harf swaps letters as you type, so macOS needs your permission under Privacy & Security → Accessibility. What you type stays on this Mac: Harf doesn't save it or send it anywhere.",
+      "uz-Latn": "Harf harflarni yozish paytida almashtiradi, shuning uchun macOS sizdan ruxsat soʻraydi: Privacy & Security → Accessibility. Yozganlaringiz shu kompyuterda qoladi: Harf ularni saqlamaydi va hech qayerga yubormaydi.",
+      "uz-Cyrl": "Harf ҳарфларни ёзиш пайтида алмаштиради, шунинг учун macOS сиздан рухсат сўрайди: Privacy & Security → Accessibility. Ёзганларингиз шу компьютерда қолади: Harf уларни сақламайди ва ҳеч қаерга юбормайди.",
+      "ru": "Harf заменяет буквы прямо во время набора, поэтому macOS нужно ваше разрешение: «Конфиденциальность и безопасность» → «Универсальный доступ». Всё, что вы печатаете, остаётся на этом Mac: Harf ничего не сохраняет и никуда не отправляет."
+    },
+    "mac.access.granted": {
+      "en": "Harf can see your keystrokes.",
+      "uz-Latn": "Harf bosilgan tugmalarni koʻra oladi.",
+      "uz-Cyrl": "Harf босилган тугмаларни кўра олади.",
+      "ru": "Harf видит нажатия клавиш."
+    },
+    "mac.openSystemSettings": {
+      "en": "Open System Settings",
+      "uz-Latn": "Tizim sozlamalarini ochish",
+      "uz-Cyrl": "Тизим созламаларини очиш",
+      "ru": "Открыть Системные настройки"
+    },
+    "mac.access.waiting": {
+      "en": "Waiting for access",
+      "uz-Latn": "Ruxsat kutilmoqda",
+      "uz-Cyrl": "Рухсат кутилмоқда",
+      "ru": "Ожидание доступа"
+    },
+    "mac.access.tip": {
+      "en": "Turn on Harf in the list. If it's already on and nothing changes here, select Harf, remove it with the − button, then open Harf again.",
+      "uz-Latn": "Roʻyxatda Harf yonidagi tugmani yoqing. Agar u yoqilgan boʻlsa-yu, bu yerda hech narsa oʻzgarmasa, Harf qatorini tanlang, − tugmasi bilan olib tashlang va dasturni qayta oching.",
+      "uz-Cyrl": "Рўйхатда Harf ёнидаги тугмани ёқинг. Агар у ёқилган бўлса-ю, бу ерда ҳеч нарса ўзгармаса, Harf қаторини танланг, − тугмаси билан олиб ташланг ва дастурни қайта очинг.",
+      "ru": "Включите Harf в списке. Если он уже включён, а здесь ничего не меняется, выберите Harf, удалите его кнопкой −, затем снова откройте Harf."
+    },
+    "mac.choose.body": {
+      "en": "Type Latin letters and Harf writes them in the alphabet you pick. You can switch anytime from the menu bar.",
+      "uz-Latn": "Lotin harflarida yozing, Harf ularni siz tanlagan alifboga oʻgiradi. Alifboni istalgan vaqtda menyu satridan almashtirish mumkin.",
+      "uz-Cyrl": "Лотин ҳарфларида ёзинг, Harf уларни сиз танлаган алифбога ўгиради. Алифбони исталган вақтда меню сатридан алмаштириш мумкин.",
+      "ru": "Печатайте латиницей, а Harf перепишет текст выбранным алфавитом. Переключить алфавит можно в любой момент в строке меню."
+    },
+    "mac.try.noAccess": {
+      "en": "Harf can't change letters until you allow access.",
+      "uz-Latn": "Ruxsat bermaguningizcha Harf harflarni oʻzgartira olmaydi.",
+      "uz-Cyrl": "Рухсат бермагунингизча Harf ҳарфларни ўзгартира олмайди.",
+      "ru": "Harf не сможет заменять буквы, пока вы не разрешите доступ."
+    },
+    "mac.allowAccess": {
+      "en": "Allow Access",
+      "uz-Latn": "Ruxsat berish",
+      "uz-Cyrl": "Рухсат бериш",
+      "ru": "Разрешить доступ"
+    },
+    "mac.try.off": {
+      "en": "Harf is off. Tap the right ⌥ Option key to turn it on, then type below.",
+      "uz-Latn": "Harf oʻchiq. Yoqish uchun oʻng ⌥ Option tugmasini bosing, soʻng pastda yozing.",
+      "uz-Cyrl": "Harf ўчиқ. Ёқиш учун ўнг ⌥ Option тугмасини босинг, сўнг пастда ёзинг.",
+      "ru": "Harf выключен. Нажмите правую клавишу ⌥ Option, чтобы включить его, и печатайте ниже."
+    },
+    "mac.key.rightOption": {
+      "en": "right ⌥",
+      "uz-Latn": "oʻng ⌥",
+      "uz-Cyrl": "ўнг ⌥",
+      "ru": "правая ⌥"
+    },
+    "mac.try.toggleHint": {
+      "en": "Tap {0} to switch between Uzbek and English.",
+      "uz-Latn": "{0} tugmasi oʻzbekcha va inglizchani almashtiradi.",
+      "uz-Cyrl": "{0} тугмаси ўзбекча ва инглизчани алмаштиради.",
+      "ru": "Клавиша {0} переключает между узбекским и английским."
+    },
+    "win.welcome.step.handy": {
+      "en": "Keep it in reach",
+      "uz-Latn": "Koʻz oldida",
+      "uz-Cyrl": "Кўз олдида",
+      "ru": "Под рукой"
+    },
+    "win.choose.body": {
+      "en": "Type Latin letters and Harf writes them in the alphabet you pick. You can switch anytime from the Harf icon in the taskbar.",
+      "uz-Latn": "Lotin harflarida yozing, Harf ularni siz tanlagan alifboga oʻgiradi. Alifboni istalgan vaqtda vazifalar panelidagi Harf belgisi orqali almashtirish mumkin.",
+      "uz-Cyrl": "Лотин ҳарфларида ёзинг, Harf уларни сиз танлаган алифбога ўгиради. Алифбони исталган вақтда вазифалар панелидаги Harf белгиси орқали алмаштириш мумкин.",
+      "ru": "Печатайте латиницей, а Harf перепишет текст выбранным алфавитом. Переключить алфавит можно в любой момент значком Harf на панели задач."
+    },
+    "win.try.off": {
+      "en": "Harf is off. Tap the right Ctrl key to turn it on, then type below.",
+      "uz-Latn": "Harf oʻchiq. Yoqish uchun oʻng Ctrl tugmasini bosing, soʻng pastda yozing.",
+      "uz-Cyrl": "Harf ўчиқ. Ёқиш учун ўнг Ctrl тугмасини босинг, сўнг пастда ёзинг.",
+      "ru": "Harf выключен. Нажмите правую клавишу Ctrl, чтобы включить его, и печатайте ниже."
+    },
+    "win.key.rightCtrl": {
+      "en": "Right Ctrl",
+      "uz-Latn": "Oʻng Ctrl",
+      "uz-Cyrl": "Ўнг Ctrl",
+      "ru": "Правый Ctrl"
+    },
+    "win.try.toggleHint": {
+      "en": "Tap {0} or click the Harf icon to switch between Uzbek and English.",
+      "uz-Latn": "Oʻzbekcha va inglizcha oʻrtasida almashish uchun {0} tugmasini yoki Harf belgisini bosing.",
+      "uz-Cyrl": "Ўзбекча ва инглизча ўртасида алмашиш учун {0} тугмасини ёки Harf белгисини босинг.",
+      "ru": "Нажмите {0} или щёлкните значок Harf, чтобы переключаться между узбекским и английским."
+    },
+    "win.handy.title": {
+      "en": "Keep Harf in reach",
+      "uz-Latn": "Harf doim koʻz oldingizda boʻlsin",
+      "uz-Cyrl": "Harf доим кўз олдингизда бўлсин",
+      "ru": "Держите Harf под рукой"
+    },
+    "win.handy.body": {
+      "en": "Harf lives in the corner of the taskbar. Windows may hide new icons under ^. Drag the Harf icon from there onto the taskbar to always see which alphabet is on.",
+      "uz-Latn": "Harf vazifalar panelining burchagida joylashgan. Windows yangi belgilarni ^ ostiga yashirishi mumkin. Qaysi alifbo yoqilganini doim koʻrib turish uchun Harf belgisini u yerdan vazifalar paneliga sudrab chiqaring.",
+      "uz-Cyrl": "Harf вазифалар панелининг бурчагида жойлашган. Windows янги белгиларни ^ остига яшириши мумкин. Қайси алифбо ёқилганини доим кўриб туриш учун Harf белгисини у ердан вазифалар панелига судраб чиқаринг.",
+      "ru": "Harf находится в углу панели задач. Windows может прятать новые значки под ^. Перетащите значок Harf оттуда на панель задач, чтобы всегда видеть, какой алфавит включён."
+    },
+    "win.openTaskbarSettings": {
+      "en": "Open taskbar settings",
+      "uz-Latn": "Vazifalar paneli sozlamalarini ochish",
+      "uz-Cyrl": "Вазифалар панели созламаларини очиш",
+      "ru": "Открыть параметры панели задач"
+    },
+    "win.startup": {
+      "en": "Start Harf with Windows",
+      "uz-Latn": "Harf Windows bilan birga ishga tushsin",
+      "uz-Cyrl": "Harf Windows билан бирга ишга тушсин",
+      "ru": "Запускать Harf вместе с Windows"
+    },
+    "win.startup.note": {
+      "en": "It opens quietly in the taskbar corner when you sign in.",
+      "uz-Latn": "Tizimga kirganingizda u vazifalar paneli burchagida jimgina ochiladi.",
+      "uz-Cyrl": "Тизимга кирганингизда у вазифалар панели бурчагида жимгина очилади.",
+      "ru": "При входе в систему Harf тихо появится в углу панели задач."
+    },
+    "win.startup.error": {
+      "en": "Couldn't change the startup setting.",
+      "uz-Latn": "Ishga tushish sozlamasini oʻzgartirib boʻlmadi.",
+      "uz-Cyrl": "Ишга тушиш созламасини ўзгартириб бўлмади.",
+      "ru": "Не удалось изменить настройку автозапуска."
+    },
+    "settings.windowTitle": {
+      "en": "Harf Settings",
+      "uz-Latn": "Harf sozlamalari",
+      "uz-Cyrl": "Harf созламалари",
+      "ru": "Настройки Harf"
+    },
+    "settings.general": {
+      "en": "General",
+      "uz-Latn": "Umumiy",
+      "uz-Cyrl": "Умумий",
+      "ru": "Основные"
+    },
+    "settings.alphabets": {
+      "en": "Alphabets",
+      "uz-Latn": "Alifbolar",
+      "uz-Cyrl": "Алифболар",
+      "ru": "Алфавиты"
+    },
+    "settings.about": {
+      "en": "About Harf",
+      "uz-Latn": "Harf haqida",
+      "uz-Cyrl": "Harf ҳақида",
+      "ru": "О программе Harf"
+    },
+    "settings.typeIn": {
+      "en": "Type in",
+      "uz-Latn": "Yozish alifbosi",
+      "uz-Cyrl": "Ёзиш алифбоси",
+      "ru": "Алфавит ввода"
+    },
+    "settings.englishOff": {
+      "en": "English (Harf off)",
+      "uz-Latn": "Inglizcha (Harf oʻchiq)",
+      "uz-Cyrl": "Инглизча (Harf ўчиқ)",
+      "ru": "Английский (Harf выключен)"
+    },
+    "settings.switch": {
+      "en": "Switch on and off",
+      "uz-Latn": "Yoqish va oʻchirish",
+      "uz-Cyrl": "Ёқиш ва ўчириш",
+      "ru": "Включение и выключение"
+    },
+    "settings.rulesFile": {
+      "en": "Rules file",
+      "uz-Latn": "Qoidalar fayli",
+      "uz-Cyrl": "Қоидалар файли",
+      "ru": "Файл правил"
+    },
+    "settings.rulesFileNote": {
+      "en": "Your alphabets are saved in profiles.json. You can also edit it by hand: Harf picks up changes within a few seconds.",
+      "uz-Latn": "Alifbolaringiz profiles.json faylida saqlanadi. Uni qoʻlda ham tahrirlash mumkin: Harf oʻzgarishlarni bir necha soniyada qabul qiladi.",
+      "uz-Cyrl": "Алифболарингиз profiles.json файлида сақланади. Уни қўлда ҳам таҳрирлаш мумкин: Harf ўзгаришларни бир неча сонияда қабул қилади.",
+      "ru": "Ваши алфавиты хранятся в файле profiles.json. Его можно править и вручную: Harf подхватит изменения за несколько секунд."
+    },
+    "mac.settings.tapKey": {
+      "en": "tap {0}",
+      "uz-Latn": "{0} tugmasini bosing",
+      "uz-Cyrl": "{0} тугмасини босинг",
+      "ru": "нажмите {0}"
+    },
+    "mac.settings.switchNote": {
+      "en": "Press and release the right Option key on its own. Harf remembers which alphabet to switch back to.",
+      "uz-Latn": "Oʻng Option tugmasini yolgʻiz bosib qoʻyib yuboring. Harf qaysi alifboga qaytishni eslab qoladi.",
+      "uz-Cyrl": "Ўнг Option тугмасини ёлғиз босиб қўйиб юборинг. Harf қайси алифбога қайтишни эслаб қолади.",
+      "ru": "Нажмите и отпустите одну правую клавишу Option. Harf помнит, к какому алфавиту вернуться."
+    },
+    "mac.settings.access": {
+      "en": "Keyboard access",
+      "uz-Latn": "Klaviaturaga ruxsat",
+      "uz-Cyrl": "Клавиатурага рухсат",
+      "ru": "Доступ к клавиатуре"
+    },
+    "mac.settings.allowed": {
+      "en": "Allowed",
+      "uz-Latn": "Ruxsat berilgan",
+      "uz-Cyrl": "Рухсат берилган",
+      "ru": "Разрешён"
+    },
+    "mac.settings.login": {
+      "en": "Open Harf when you log in",
+      "uz-Latn": "Tizimga kirishda Harf ochilsin",
+      "uz-Cyrl": "Тизимга киришда Harf очилсин",
+      "ru": "Открывать Harf при входе в систему"
+    },
+    "mac.settings.accessNote": {
+      "en": "Harf needs Accessibility access to change letters as you type. Turn on Harf in the list that opens.",
+      "uz-Latn": "Yozish paytida harflarni almashtirish uchun Harf dasturiga Accessibility ruxsati kerak. Ochilgan roʻyxatda Harf yonidagi tugmani yoqing.",
+      "uz-Cyrl": "Ёзиш пайтида ҳарфларни алмаштириш учун Harf дастурига Accessibility рухсати керак. Очилган рўйхатда Harf ёнидаги тугмани ёқинг.",
+      "ru": "Чтобы заменять буквы при наборе, Harf нужно разрешение в разделе «Универсальный доступ». Включите Harf в открывшемся списке."
+    },
+    "mac.settings.loginError": {
+      "en": "Couldn't change the login item",
+      "uz-Latn": "Ishga tushirish sozlamasini oʻzgartirib boʻlmadi",
+      "uz-Cyrl": "Ишга тушириш созламасини ўзгартириб бўлмади",
+      "ru": "Не удалось изменить автозапуск"
+    },
+    "mac.showInFinder": {
+      "en": "Show in Finder",
+      "uz-Latn": "Finder orqali koʻrsatish",
+      "uz-Cyrl": "Finder орқали кўрсатиш",
+      "ru": "Показать в Finder"
+    },
+    "mac.openAsText": {
+      "en": "Open as Text",
+      "uz-Latn": "Matn sifatida ochish",
+      "uz-Cyrl": "Матн сифатида очиш",
+      "ru": "Открыть как текст"
+    },
+    "win.settings.switching": {
+      "en": "Switching",
+      "uz-Latn": "Almashtirish",
+      "uz-Cyrl": "Алмаштириш",
+      "ru": "Переключение"
+    },
+    "win.settings.switchNote": {
+      "en": "Tap the right Ctrl key on its own, or click the Harf icon in the taskbar. Harf remembers which alphabet to switch back to.",
+      "uz-Latn": "Oʻng Ctrl tugmasini yolgʻiz bosing yoki vazifalar panelidagi Harf belgisini bosing. Harf qaysi alifboga qaytishni eslab qoladi.",
+      "uz-Cyrl": "Ўнг Ctrl тугмасини ёлғиз босинг ёки вазифалар панелидаги Harf белгисини босинг. Harf қайси алифбога қайтишни эслаб қолади.",
+      "ru": "Нажмите одну правую клавишу Ctrl или щёлкните значок Harf на панели задач. Harf помнит, к какому алфавиту вернуться."
+    },
+    "win.settings.startupSection": {
+      "en": "Startup",
+      "uz-Latn": "Ishga tushish",
+      "uz-Cyrl": "Ишга тушиш",
+      "ru": "Автозапуск"
+    },
+    "win.settings.iconVisible": {
+      "en": "Keep the icon visible",
+      "uz-Latn": "Belgi doim koʻrinib tursin",
+      "uz-Cyrl": "Белги доим кўриниб турсин",
+      "ru": "Значок всегда на виду"
+    },
+    "win.settings.iconVisibleNote": {
+      "en": "Windows may hide Harf under ^ in the taskbar. Drag it onto the taskbar, or turn it on in taskbar settings.",
+      "uz-Latn": "Windows Harf belgisini vazifalar panelidagi ^ ostiga yashirishi mumkin. Uni vazifalar paneliga sudrab chiqaring yoki vazifalar paneli sozlamalarida yoqing.",
+      "uz-Cyrl": "Windows Harf белгисини вазифалар панелидаги ^ остига яшириши мумкин. Уни вазифалар панелига судраб чиқаринг ёки вазифалар панели созламаларида ёқинг.",
+      "ru": "Windows может спрятать Harf под ^ на панели задач. Перетащите значок на панель задач или включите его в параметрах панели задач."
+    },
+    "win.taskbarSettings": {
+      "en": "Taskbar settings",
+      "uz-Latn": "Vazifalar paneli sozlamalari",
+      "uz-Cyrl": "Вазифалар панели созламалари",
+      "ru": "Параметры панели задач"
+    },
+    "win.showInExplorer": {
+      "en": "Show in Explorer",
+      "uz-Latn": "Explorer orqali koʻrsatish",
+      "uz-Cyrl": "Explorer орқали кўрсатиш",
+      "ru": "Показать в Проводнике"
+    },
+    "win.openInNotepad": {
+      "en": "Open in Notepad",
+      "uz-Latn": "Notepad orqali ochish",
+      "uz-Cyrl": "Notepad орқали очиш",
+      "ru": "Открыть в Блокноте"
+    },
+    "alphabet.missing": {
+      "en": "This alphabet is no longer in your rules file.",
+      "uz-Latn": "Bu alifbo endi qoidalar faylingizda yoʻq.",
+      "uz-Cyrl": "Бу алифбо энди қоидалар файлингизда йўқ.",
+      "ru": "Этого алфавита больше нет в файле правил."
+    },
+    "alphabet.ruleCount": {
+      "en": "{0} rule|{0} rules",
+      "uz-Latn": "{0} ta qoida",
+      "uz-Cyrl": "{0} та қоида",
+      "ru": "{0} правило|{0} правила|{0} правил"
+    },
+    "alphabet.inUse": {
+      "en": "In use",
+      "uz-Latn": "Ishlatilmoqda",
+      "uz-Cyrl": "Ишлатилмоқда",
+      "ru": "Используется"
+    },
+    "alphabet.use": {
+      "en": "Use this alphabet",
+      "uz-Latn": "Shu alifboni ishlatish",
+      "uz-Cyrl": "Шу алифбони ишлатиш",
+      "ru": "Использовать этот алфавит",
+      "en@mac": "Use This Alphabet"
+    },
+    "alphabet.testPlaceholder": {
+      "en": "Type Latin letters to test",
+      "uz-Latn": "Sinash uchun lotin harflarida yozing",
+      "uz-Cyrl": "Синаш учун лотин ҳарфларида ёзинг",
+      "ru": "Наберите латиницей для проверки"
+    },
+    "alphabet.search": {
+      "en": "Find a key or letter",
+      "uz-Latn": "Tugma yoki harfni topish",
+      "uz-Cyrl": "Тугма ёки ҳарфни топиш",
+      "ru": "Найти клавишу или букву"
+    },
+    "alphabet.add": {
+      "en": "Add rule",
+      "uz-Latn": "Qoida qoʻshish",
+      "uz-Cyrl": "Қоида қўшиш",
+      "ru": "Добавить правило",
+      "en@mac": "Add Rule"
+    },
+    "alphabet.empty": {
+      "en": "No rules yet. Add one to start.",
+      "uz-Latn": "Hozircha qoidalar yoʻq. Boshlash uchun bittasini qoʻshing.",
+      "uz-Cyrl": "Ҳозирча қоидалар йўқ. Бошлаш учун биттасини қўшинг.",
+      "ru": "Правил пока нет. Добавьте первое."
+    },
+    "alphabet.noMatch": {
+      "en": "No rules match “{0}”.",
+      "uz-Latn": "“{0}” boʻyicha qoida topilmadi.",
+      "uz-Cyrl": "«{0}» бўйича қоида топилмади.",
+      "ru": "Нет правил по запросу «{0}»."
+    },
+    "alphabet.restore": {
+      "en": "Restore original rules…",
+      "uz-Latn": "Asl qoidalarni tiklash…",
+      "uz-Cyrl": "Асл қоидаларни тиклаш…",
+      "ru": "Восстановить исходные правила…",
+      "en@mac": "Restore Original Rules…"
+    },
+    "alphabet.restore.title": {
+      "en": "Restore the original rules for {0}?",
+      "uz-Latn": "{0}: asl qoidalar tiklansinmi?",
+      "uz-Cyrl": "{0}: асл қоидалар тиклансинми?",
+      "ru": "Восстановить исходные правила для «{0}»?"
+    },
+    "alphabet.restore.confirm": {
+      "en": "Restore",
+      "uz-Latn": "Tiklash",
+      "uz-Cyrl": "Тиклаш",
+      "ru": "Восстановить"
+    },
+    "alphabet.restore.body": {
+      "en": "Your changes to this alphabet will be replaced. Other alphabets stay as they are.",
+      "uz-Latn": "Bu alifbodagi oʻzgarishlaringiz almashtiriladi. Boshqa alifbolar oʻzgarmaydi.",
+      "uz-Cyrl": "Бу алифбодаги ўзгаришларингиз алмаштирилади. Бошқа алифболар ўзгармайди.",
+      "ru": "Ваши изменения в этом алфавите будут заменены. Другие алфавиты не изменятся."
+    },
+    "alphabet.saveError": {
+      "en": "Couldn't save the rules",
+      "uz-Latn": "Qoidalarni saqlab boʻlmadi",
+      "uz-Cyrl": "Қоидаларни сақлаб бўлмади",
+      "ru": "Не удалось сохранить правила"
+    },
+    "alphabet.combos": {
+      "en": "Combinations",
+      "uz-Latn": "Birikmalar",
+      "uz-Cyrl": "Бирикмалар",
+      "ru": "Сочетания"
+    },
+    "alphabet.combos.note": {
+      "en": "The longest match wins, so sh is checked before s.",
+      "uz-Latn": "Eng uzun moslik ustun keladi, shuning uchun avval sh, keyin s tekshiriladi.",
+      "uz-Cyrl": "Энг узун мослик устун келади, шунинг учун аввал sh, кейин s текширилади.",
+      "ru": "Побеждает самое длинное совпадение, поэтому sh проверяется раньше s."
+    },
+    "alphabet.single": {
+      "en": "Single keys",
+      "uz-Latn": "Yakka tugmalar",
+      "uz-Cyrl": "Якка тугмалар",
+      "ru": "Отдельные клавиши"
+    },
+    "alphabet.single.note": {
+      "en": "Keys with no rule are typed as they are.",
+      "uz-Latn": "Qoidasi yoʻq tugmalar oʻzgarishsiz yoziladi.",
+      "uz-Cyrl": "Қоидаси йўқ тугмалар ўзгаришсиз ёзилади.",
+      "ru": "Клавиши без правила печатаются как есть."
+    },
+    "alphabet.wordStart": {
+      "en": "At the start of a word",
+      "uz-Latn": "Soʻz boshida",
+      "uz-Cyrl": "Сўз бошида",
+      "ru": "В начале слова"
+    },
+    "alphabet.wordStart.note": {
+      "en": "Checked first, only for the first letter of a word.",
+      "uz-Latn": "Birinchi navbatda, faqat soʻzning birinchi harfi uchun tekshiriladi.",
+      "uz-Cyrl": "Биринчи навбатда, фақат сўзнинг биринчи ҳарфи учун текширилади.",
+      "ru": "Проверяется первым и только для первой буквы слова."
+    },
+    "alphabet.afterVowel": {
+      "en": "After a vowel",
+      "uz-Latn": "Unli harfdan keyin",
+      "uz-Cyrl": "Унли ҳарфдан кейин",
+      "ru": "После гласной"
+    },
+    "alphabet.afterVowel.note": {
+      "en": "Used right after {0}.",
+      "uz-Latn": "Shu harflardan keyin ishlatiladi: {0}.",
+      "uz-Cyrl": "Шу ҳарфлардан кейин ишлатилади: {0}.",
+      "ru": "Действует сразу после букв {0}."
+    },
+    "key.a11y": {
+      "en": "{0} becomes {1}",
+      "uz-Latn": "{0} tugmasi {1} yozadi",
+      "uz-Cyrl": "{0} тугмаси {1} ёзади",
+      "ru": "{0} превращается в {1}"
+    },
+    "rule.new": {
+      "en": "New rule",
+      "uz-Latn": "Yangi qoida",
+      "uz-Cyrl": "Янги қоида",
+      "ru": "Новое правило"
+    },
+    "rule.edit": {
+      "en": "Edit rule",
+      "uz-Latn": "Qoidani tahrirlash",
+      "uz-Cyrl": "Қоидани таҳрирлаш",
+      "ru": "Изменить правило"
+    },
+    "rule.youType": {
+      "en": "You type",
+      "uz-Latn": "Yozasiz",
+      "uz-Cyrl": "Ёзасиз",
+      "ru": "Набираете"
+    },
+    "rule.youGet": {
+      "en": "You get",
+      "uz-Latn": "Natija",
+      "uz-Cyrl": "Натижа",
+      "ru": "Получаете"
+    },
+    "rule.where": {
+      "en": "Where",
+      "uz-Latn": "Qayerda",
+      "uz-Cyrl": "Қаерда",
+      "ru": "Где"
+    },
+    "rule.anywhere": {
+      "en": "Anywhere",
+      "uz-Latn": "Istalgan joyda",
+      "uz-Cyrl": "Исталган жойда",
+      "ru": "Везде"
+    },
+    "rule.delete": {
+      "en": "Delete",
+      "uz-Latn": "Oʻchirish",
+      "uz-Cyrl": "Ўчириш",
+      "ru": "Удалить"
+    },
+    "rule.addButton": {
+      "en": "Add",
+      "uz-Latn": "Qoʻshish",
+      "uz-Cyrl": "Қўшиш",
+      "ru": "Добавить"
+    },
+    "rule.save": {
+      "en": "Save",
+      "uz-Latn": "Saqlash",
+      "uz-Cyrl": "Сақлаш",
+      "ru": "Сохранить"
+    },
+    "rule.capitals": {
+      "en": "Capitals follow what you type.",
+      "uz-Latn": "Bosh harflar siz yozganingizga qarab oʻzgaradi.",
+      "uz-Cyrl": "Бош ҳарфлар сиз ёзганингизга қараб ўзгаради.",
+      "ru": "Заглавные буквы повторяют ваш ввод."
+    },
+    "rule.capitalsExample": {
+      "en": "Capitals follow automatically: {0} → {1}, {2} → {3}.",
+      "uz-Latn": "Bosh harflar oʻzi moslashadi: {0} → {1}, {2} → {3}.",
+      "uz-Cyrl": "Бош ҳарфлар ўзи мослашади: {0} → {1}, {2} → {3}.",
+      "ru": "Заглавные подстраиваются сами: {0} → {1}, {2} → {3}."
+    },
+    "rule.addLetter": {
+      "en": "Add {0}",
+      "uz-Latn": "{0} qoʻshish",
+      "uz-Cyrl": "{0} қўшиш",
+      "ru": "Добавить {0}"
+    },
+    "rule.needKey": {
+      "en": "Type the keys you press, like sh.",
+      "uz-Latn": "Bosiladigan tugmalarni yozing, masalan sh.",
+      "uz-Cyrl": "Босиладиган тугмаларни ёзинг, масалан sh.",
+      "ru": "Введите клавиши, которые нажимаете, например sh."
+    },
+    "rule.noSpaces": {
+      "en": "A combination can't contain spaces.",
+      "uz-Latn": "Birikmada boʻshliq boʻlmasligi kerak.",
+      "uz-Cyrl": "Бирикмада бўшлиқ бўлмаслиги керак.",
+      "ru": "В сочетании не может быть пробелов."
+    },
+    "rule.needValue": {
+      "en": "Type or pick the letter Harf should write.",
+      "uz-Latn": "Harf yozishi kerak boʻlgan harfni yozing yoki tanlang.",
+      "uz-Cyrl": "Harf ёзиши керак бўлган ҳарфни ёзинг ёки танланг.",
+      "ru": "Введите или выберите букву, которую должен писать Harf."
+    },
+    "rule.exists": {
+      "en": "{0} already becomes {1}. Change that key instead.",
+      "uz-Latn": "{0} uchun qoida allaqachon bor: {0} → {1}. Oʻsha qoidani oʻzgartiring.",
+      "uz-Cyrl": "{0} учун қоида аллақачон бор: {0} → {1}. Ўша қоидани ўзгартиринг.",
+      "ru": "Для {0} уже есть правило: {0} → {1}. Измените его."
+    },
+    "about.version": {
+      "en": "Version {0}",
+      "uz-Latn": "Versiya {0}",
+      "uz-Cyrl": "Версия {0}",
+      "ru": "Версия {0}"
+    },
+    "about.body": {
+      "en": "Type Uzbek in Cyrillic or Latin on an English keyboard. Harf works offline and never sends what you type anywhere.",
+      "uz-Latn": "Ingliz klaviaturasida oʻzbekcha kirill yoki lotin alifbosida yozing. Harf internetsiz ishlaydi va yozganlaringizni hech qayerga yubormaydi.",
+      "uz-Cyrl": "Инглиз клавиатурасида ўзбекча кирилл ёки лотин алифбосида ёзинг. Harf интернетсиз ишлайди ва ёзганларингизни ҳеч қаерга юбормайди.",
+      "ru": "Печатайте по-узбекски кириллицей или латиницей на английской клавиатуре. Harf работает без интернета и никуда не отправляет то, что вы печатаете."
+    },
+    "about.showWelcome": {
+      "en": "Show welcome window",
+      "uz-Latn": "Xush kelibsiz oynasini ochish",
+      "uz-Cyrl": "Хуш келибсиз ойнасини очиш",
+      "ru": "Показать окно приветствия",
+      "en@mac": "Show Welcome Window"
+    },
+    "menu.off": {
+      "en": "Off (type in English)",
+      "uz-Latn": "Oʻchiq (inglizcha yozish)",
+      "uz-Cyrl": "Ўчиқ (инглизча ёзиш)",
+      "ru": "Выключен (ввод на английском)"
+    },
+    "menu.editRules": {
+      "en": "Edit rules",
+      "uz-Latn": "Qoidalarni tahrirlash",
+      "uz-Cyrl": "Қоидаларни таҳрирлаш",
+      "ru": "Изменить правила",
+      "en@mac": "Edit Rules…",
+      "uz-Latn@mac": "Qoidalarni tahrirlash…",
+      "uz-Cyrl@mac": "Қоидаларни таҳрирлаш…",
+      "ru@mac": "Изменить правила…"
+    },
+    "menu.quit": {
+      "en": "Quit Harf",
+      "uz-Latn": "Dasturdan chiqish",
+      "uz-Cyrl": "Дастурдан чиқиш",
+      "ru": "Выйти из Harf",
+      "ru@mac": "Завершить Harf"
+    },
+    "mac.menu.noAccess": {
+      "en": "Harf needs Accessibility access to read your keys",
+      "uz-Latn": "Tugmalarni oʻqish uchun Harf dasturiga Accessibility ruxsati kerak",
+      "uz-Cyrl": "Тугмаларни ўқиш учун Harf дастурига Accessibility рухсати керак",
+      "ru": "Harf нужен универсальный доступ, чтобы видеть клавиши"
+    },
+    "mac.menu.allowAccess": {
+      "en": "Allow Access…",
+      "uz-Latn": "Ruxsat berish…",
+      "uz-Cyrl": "Рухсат бериш…",
+      "ru": "Разрешить доступ…"
+    },
+    "mac.menu.hint": {
+      "en": "Tap right ⌥ Option to switch on/off",
+      "uz-Latn": "Yoqish va oʻchirish: oʻng ⌥ Option",
+      "uz-Cyrl": "Ёқиш ва ўчириш: ўнг ⌥ Option",
+      "ru": "Вкл. и выкл.: правая ⌥ Option"
+    },
+    "mac.badge.noAccess": {
+      "en": "Harf needs Accessibility access",
+      "uz-Latn": "Harf uchun Accessibility ruxsati kerak",
+      "uz-Cyrl": "Harf учун Accessibility рухсати керак",
+      "ru": "Harf нужен универсальный доступ"
+    },
+    "mac.badge.on": {
+      "en": "Harf: {0}. Tap right ⌥ to turn off",
+      "uz-Latn": "Harf: {0}. Oʻchirish: oʻng ⌥",
+      "uz-Cyrl": "Harf: {0}. Ўчириш: ўнг ⌥",
+      "ru": "Harf: {0}. Выключить: правая ⌥"
+    },
+    "mac.badge.off": {
+      "en": "Harf is off. Tap right ⌥ to turn on",
+      "uz-Latn": "Harf oʻchiq. Yoqish: oʻng ⌥",
+      "uz-Cyrl": "Harf ўчиқ. Ёқиш: ўнг ⌥",
+      "ru": "Harf выключен. Включить: правая ⌥"
+    },
+    "mac.menu.hide": {
+      "en": "Hide Harf",
+      "uz-Latn": "Yashirish",
+      "uz-Cyrl": "Яшириш",
+      "ru": "Скрыть Harf"
+    },
+    "mac.menu.edit": {
+      "en": "Edit",
+      "uz-Latn": "Tahrirlash",
+      "uz-Cyrl": "Таҳрирлаш",
+      "ru": "Правка"
+    },
+    "mac.menu.undo": {
+      "en": "Undo",
+      "uz-Latn": "Bekor qilish",
+      "uz-Cyrl": "Бекор қилиш",
+      "ru": "Отменить"
+    },
+    "mac.menu.redo": {
+      "en": "Redo",
+      "uz-Latn": "Qaytarish",
+      "uz-Cyrl": "Қайтариш",
+      "ru": "Повторить"
+    },
+    "mac.menu.cut": {
+      "en": "Cut",
+      "uz-Latn": "Kesib olish",
+      "uz-Cyrl": "Кесиб олиш",
+      "ru": "Вырезать"
+    },
+    "mac.menu.copy": {
+      "en": "Copy",
+      "uz-Latn": "Nusxalash",
+      "uz-Cyrl": "Нусхалаш",
+      "ru": "Скопировать"
+    },
+    "mac.menu.paste": {
+      "en": "Paste",
+      "uz-Latn": "Qoʻyish",
+      "uz-Cyrl": "Қўйиш",
+      "ru": "Вставить"
+    },
+    "mac.menu.selectAll": {
+      "en": "Select All",
+      "uz-Latn": "Hammasini belgilash",
+      "uz-Cyrl": "Ҳаммасини белгилаш",
+      "ru": "Выбрать все"
+    },
+    "mac.menu.window": {
+      "en": "Window",
+      "uz-Latn": "Oyna",
+      "uz-Cyrl": "Ойна",
+      "ru": "Окно"
+    },
+    "mac.menu.close": {
+      "en": "Close",
+      "uz-Latn": "Yopish",
+      "uz-Cyrl": "Ёпиш",
+      "ru": "Закрыть"
+    },
+    "mac.menu.minimize": {
+      "en": "Minimize",
+      "uz-Latn": "Yigʻish",
+      "uz-Cyrl": "Йиғиш",
+      "ru": "Свернуть"
+    },
+    "win.menu.hint": {
+      "en": "Tap right Ctrl or click this icon to switch on/off",
+      "uz-Latn": "Yoqish va oʻchirish: oʻng Ctrl yoki shu belgi",
+      "uz-Cyrl": "Ёқиш ва ўчириш: ўнг Ctrl ёки шу белги",
+      "ru": "Вкл. и выкл.: правый Ctrl или щелчок по значку"
+    },
+    "win.menu.hookFailed": {
+      "en": "Harf couldn't start watching the keyboard",
+      "uz-Latn": "Harf klaviaturani kuzatishni boshlay olmadi",
+      "uz-Cyrl": "Harf клавиатурани кузатишни бошлай олмади",
+      "ru": "Harf не смог начать следить за клавиатурой"
+    },
+    "win.error.hook": {
+      "en": "Harf couldn't start watching the keyboard, so it can't convert your typing.",
+      "uz-Latn": "Harf klaviaturani kuzatishni boshlay olmadi, shuning uchun yozganlaringizni oʻgira olmaydi.",
+      "uz-Cyrl": "Harf клавиатурани кузатишни бошлай олмади, шунинг учун ёзганларингизни ўгира олмайди.",
+      "ru": "Harf не смог начать следить за клавиатурой, поэтому не может преобразовывать ввод."
+    },
+    "win.error.windows": {
+      "en": "Harf's windows couldn't load. Typing still works, and you can switch alphabets from this menu.",
+      "uz-Latn": "Harf oynalarini yuklab boʻlmadi. Yozish ishlayveradi, alifboni shu menyudan almashtirish mumkin.",
+      "uz-Cyrl": "Harf ойналарини юклаб бўлмади. Ёзиш ишлайверади, алифбони шу менюдан алмаштириш мумкин.",
+      "ru": "Не удалось загрузить окна Harf. Ввод работает, а алфавит можно переключать в этом меню."
+    },
+    "win.error.window": {
+      "en": "Harf couldn't open this window. Typing still works.",
+      "uz-Latn": "Harf bu oynani ocha olmadi. Yozish ishlayveradi.",
+      "uz-Cyrl": "Harf бу ойнани оча олмади. Ёзиш ишлайверади.",
+      "ru": "Harf не смог открыть это окно. Ввод работает."
+    },
+    "win.alreadyRunning": {
+      "en": "Harf is already running. Look for its icon in the taskbar corner (you may need to click ^ to see it).",
+      "uz-Latn": "Harf allaqachon ishlayapti. Uning belgisini vazifalar paneli burchagidan qidiring (koʻrish uchun ^ ni bosish kerak boʻlishi mumkin).",
+      "uz-Cyrl": "Harf аллақачон ишлаяпти. Унинг белгисини вазифалар панели бурчагидан қидиринг (кўриш учун ^ ни босиш керак бўлиши мумкин).",
+      "ru": "Harf уже запущен. Найдите его значок в углу панели задач (возможно, нужно нажать ^)."
+    },
+    "win.tray.on": {
+      "en": "Harf: {0} (right Ctrl: off)",
+      "uz-Latn": "Harf: {0} (oʻng Ctrl: oʻchirish)",
+      "uz-Cyrl": "Harf: {0} (ўнг Ctrl: ўчириш)",
+      "ru": "Harf: {0} (правый Ctrl: выкл.)"
+    },
+    "win.tray.off": {
+      "en": "Harf is off (right Ctrl: on)",
+      "uz-Latn": "Harf oʻchiq (oʻng Ctrl: yoqish)",
+      "uz-Cyrl": "Harf ўчиқ (ўнг Ctrl: ёқиш)",
+      "ru": "Harf выключен (правый Ctrl: вкл.)"
+    },
+    "win.tray.problem": {
+      "en": "Harf couldn't start",
+      "uz-Latn": "Harf ishga tusha olmadi",
+      "uz-Cyrl": "Harf ишга туша олмади",
+      "ru": "Harf не запустился"
+    }
+  }
+}

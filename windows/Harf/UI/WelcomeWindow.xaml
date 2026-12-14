@@ -1,0 +1,81 @@
+<Window x:Class="Harf.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource welcome.windowTitle}" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen">
+  <!-- Texts come from shared/strings.json by key (Theme.cs), so they change with the language. -->
+  <Grid Width="640" Height="660">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="184"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <Border Background="{DynamicResource HeroBrush}">
+      <Grid>
+        <!-- Keys of a Latin word appear one by one while the converted word grows beneath them -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,26,0,0">
+          <StackPanel x:Name="DemoKeys" Orientation="Horizontal" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="DemoOutput" Text=" " FontSize="42" FontWeight="Bold" Foreground="White"
+                     HorizontalAlignment="Center" Margin="0,12,0,0" TextOptions.TextFormattingMode="Ideal"/>
+        </StackPanel>
+        <!-- The languages: a new user can switch before reading anything -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0" CornerRadius="14" Background="#29000000" Padding="3">
+          <StackPanel x:Name="LanguageBar" Orientation="Horizontal"/>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" Margin="40,22,40,24">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <StackPanel x:Name="StepBar" Orientation="Horizontal" Margin="0,0,0,20"/>
+
+      <!-- Step 1: choose -->
+      <StackPanel x:Name="ChooseStep" Grid.Row="1">
+        <TextBlock Text="{DynamicResource welcome.choose.title}" Style="{DynamicResource PageTitle}" FontSize="24" TextWrapping="Wrap"/>
+        <TextBlock Style="{DynamicResource Subtle}" Margin="0,8,0,14" Text="{DynamicResource win.choose.body}"/>
+        <StackPanel x:Name="Choices"/>
+      </StackPanel>
+
+      <!-- Step 2: try -->
+      <StackPanel x:Name="TryStep" Grid.Row="1" Visibility="Collapsed">
+        <TextBlock Text="{DynamicResource welcome.step.try}" Style="{DynamicResource PageTitle}" FontSize="24" TextWrapping="Wrap"/>
+        <TextBlock x:Name="TryHint" Style="{DynamicResource Subtle}" Margin="0,8,0,14"/>
+        <TextBox x:Name="TryBox" Tag="o'zbekcha" FontSize="22" Padding="12,8" MinHeight="48"/>
+        <WrapPanel x:Name="TryCombos" Margin="0,16,0,0"/>
+        <TextBlock x:Name="ToggleHint" Style="{DynamicResource Subtle}" Margin="0,8,0,0"/>
+      </StackPanel>
+
+      <!-- Step 3: keep it in reach -->
+      <StackPanel x:Name="HandyStep" Grid.Row="1" Visibility="Collapsed">
+        <TextBlock Text="{DynamicResource win.handy.title}" Style="{DynamicResource PageTitle}" FontSize="24" TextWrapping="Wrap"/>
+        <TextBlock Style="{DynamicResource Subtle}" Margin="0,8,0,16" Text="{DynamicResource win.handy.body}"/>
+        <!-- A small picture of the taskbar corner -->
+        <Border CornerRadius="6" Background="#1C1C1C" Padding="16,10" HorizontalAlignment="Left">
+          <StackPanel x:Name="TaskbarPicture" Orientation="Horizontal"/>
+        </Border>
+        <Button Content="{DynamicResource win.openTaskbarSettings}" HorizontalAlignment="Left" Margin="0,14,0,0" Click="OpenTaskbarSettings"/>
+        <Border Style="{DynamicResource SettingCard}" Margin="0,20,0,0">
+          <CheckBox x:Name="StartupSwitch" Style="{DynamicResource ToggleSwitch}" Click="StartupChanged">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource win.startup}" TextWrapping="Wrap"/>
+              <TextBlock Style="{DynamicResource Subtle}" FontSize="12" Text="{DynamicResource win.startup.note}"/>
+            </StackPanel>
+          </CheckBox>
+        </Border>
+      </StackPanel>
+
+      <Grid Grid.Row="2">
+        <Button x:Name="BackButton" Content="{DynamicResource common.back}" HorizontalAlignment="Left" Click="Back"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="SettingsButton" Content="{DynamicResource common.settings}" Margin="0,0,8,0" Click="OpenSettings"/>
+          <Button x:Name="NextButton" Style="{DynamicResource AccentButton}" IsDefault="True" Click="Next"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
