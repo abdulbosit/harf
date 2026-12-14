@@ -1,5 +1,7 @@
 # Harf
 
+**English** | [Oʻzbekcha](README.uz.md) | [Русский](README.ru.md)
+
 Type Uzbek on a normal English keyboard. Harf converts your letters as you type, on **macOS** and **Windows**:
 
 | Mode | You type | You get |
