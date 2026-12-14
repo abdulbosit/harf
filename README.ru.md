@@ -1,6 +1,6 @@
 # Harf
 
-[English](README.md) | [Oʻzbekcha](README.uz.md) | **Русский**
+[Oʻzbekcha](README.md) | [English](README.en.md) | **Русский**
 
 Печатайте по-узбекски на обычной английской клавиатуре. Harf заменяет буквы прямо во время набора и работает в **macOS** и **Windows**:
 
