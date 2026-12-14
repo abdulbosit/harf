@@ -15,7 +15,7 @@ Letters change as you type: in Cyrillic mode `c` shows ц straight away, and an 
 Get **Harf.exe** for Windows or the **.dmg** for Mac from the [latest release](https://github.com/abdulbosit/harf/releases/latest).
 
 - **Windows:** run Harf.exe. SmartScreen may warn that it's from an unknown publisher: click **More info → Run anyway**.
-- **Mac:** open the .dmg and drag **Harf** onto **Applications**. The app isn't notarized by Apple yet, so macOS blocks it the first time: open **System Settings → Privacy & Security** and click **Open Anyway**. After an update you have to allow Accessibility for Harf again.
+- **Mac:** open the .dmg and drag **Harf** onto **Applications**. The download is signed and notarized by Apple, so it opens like any other app.
 
 Or build it yourself, as described below.
 
