@@ -69,12 +69,56 @@ install)
 dmg)
   DMG="dist/Harf-$VERSION.dmg"
   STAGE=build/dmg
-  rm -rf "$STAGE" "$DMG"
-  mkdir -p "$STAGE" dist
+  RW=build/Harf-rw.dmg
+  rm -rf "$STAGE" "$DMG" "$RW"
+  mkdir -p "$STAGE/.background" dist
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications" # drag Harf onto this to install
-  hdiutil create -quiet -volname "Harf $VERSION" -srcfolder "$STAGE" -format UDZO "$DMG"
+  cp ../icon/installer-background.tiff "$STAGE/.background/background.tiff" # made by icon/make-icons.sh
+
+  # Lay out the window people see when they open the disk image: its size, the icon size, the
+  # background picture and where the two icons sit (they must match icon/IconGenerator.swift).
+  # Finder saves this in the image's hidden .DS_Store. The first time, macOS asks whether your
+  # terminal may control Finder: allow it, or the layout step fails.
+  # The layout remembers where the disk was opened, so it must open as /Volumes/Harf <version>.
+  if [[ -e "/Volumes/Harf $VERSION" ]]; then
+    echo "Eject the disk \"Harf $VERSION\" in Finder first, then run this again"
+    exit 1
+  fi
+  hdiutil create -quiet -volname "Harf $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDRW "$RW"
   rm -rf "$STAGE"
+  MOUNT=$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | awk -F'\t' '/\/Volumes\// {print $NF}')
+  osascript - "$MOUNT" <<'APPLESCRIPT'
+on run argv
+  set theVolume to (POSIX file (item 1 of argv)) as alias
+  tell application "Finder"
+    open theVolume
+    set theWindow to container window of folder theVolume
+    set current view of theWindow to icon view
+    set toolbar visible of theWindow to false
+    set statusbar visible of theWindow to false
+    set pathbar visible of theWindow to false
+    -- 660×360 for the picture plus 28 for the title bar
+    set bounds of theWindow to {200, 120, 860, 508}
+    set viewOptions to icon view options of theWindow
+    set arrangement of viewOptions to not arranged
+    set icon size of viewOptions to 112
+    set text size of viewOptions to 13
+    set background picture of viewOptions to file ".background:background.tiff" of folder theVolume
+    set position of item "Harf.app" of folder theVolume to {165, 215}
+    set position of item "Applications" of folder theVolume to {495, 215}
+    update folder theVolume without registering applications
+    delay 2
+    close theWindow
+  end tell
+end run
+APPLESCRIPT
+  for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -f "$MOUNT/.DS_Store" ]] && break; sleep 1; done
+  [[ -f "$MOUNT/.DS_Store" ]] || { echo "Finder did not save the window layout"; hdiutil detach -quiet "$MOUNT"; exit 1; }
+  sync
+  hdiutil detach -quiet "$MOUNT" || { sleep 2; hdiutil detach -quiet -force "$MOUNT"; }
+  hdiutil convert -quiet "$RW" -format UDZO -imagekey zlib-level=9 -o "$DMG"
+  rm -f "$RW"
   if [[ -n "$DEVELOPER_ID" ]]; then
     codesign --force --timestamp --sign "$DEVELOPER_ID" "$DMG"
     if [[ -n "${NOTARY_PROFILE:-}" ]]; then
