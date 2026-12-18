@@ -12,6 +12,8 @@ Type Uzbek on a normal English keyboard. Harf converts your letters as you type,
 
 Letters change as you type: in Cyrillic mode `c` shows ц straight away, and an `h` right after it turns it into ч.
 
+On Mac you can also **dictate**: hold right ⌥ Option and speak Uzbek, English or Russian: Harf tells which one it is and types your words where your cursor is as you speak, Uzbek in the alphabet you choose. Your speech never leaves your Mac.
+
 ## Download
 
 Get **Harf.exe** for Windows or the **.dmg** for Mac from the [latest release](https://github.com/abdulbosit/harf/releases/latest).
@@ -27,13 +29,26 @@ Or build it yourself, as described below.
 mac/build.sh install
 ```
 
-This builds the app, copies it to /Applications and opens it. You need Xcode or the Command Line Tools.
+This builds the app, copies it to /Applications and opens it. You need Xcode or the Command Line Tools, and [Rust](https://rustup.rs) for dictation. The first build downloads tinyasr's source, its Uzbek and English–Russian models and its language detector (about 75 MB) from GitHub.
 
 On first launch a welcome window walks you through three steps: allowing Accessibility access (System Settings → Privacy & Security → Accessibility), choosing an alphabet, and trying it out. Harf needs that access to see and change your key presses. The menu bar shows `⚠︎ Harf` until you allow it.
 
 - **Tap right ⌥ Option** on its own to turn Harf on or off.
+- **Hold right ⌥ Option** for half a second to dictate (see below).
 - Click the menu bar badge (`ЎЗ` / `OʻZ` / `ÖZ` / `EN`) to pick a mode or open **Settings…** (⌘,): your alphabets and their rules, **Open Harf when you log in**, and the rules file.
 - If you have an Apple Development certificate, the build is signed with it, and macOS keeps the Accessibility permission when you rebuild. Without one the build is signed ad-hoc, and you have to allow it again after each rebuild.
+
+### Dictation
+
+Hold **right ⌥ Option**. A small bar shaped like a key rises at the bottom of the screen, with the language and your voice: speak, and Harf types your words where your cursor is as you go. Let go when you're done. The first time, macOS asks to let Harf use the microphone.
+
+- Harf detects the language by itself: from your first second or so of speech it tells Uzbek, English and Russian apart (with tinylid, tinyasr's language detector), and the bar shows a globe until it knows. The words start appearing once it does. To skip this, pick a language in the menu bar under **Dictation**, or in Settings → General. You can switch dictation off there too.
+- Choose how Uzbek is written in the same places: Latin (oʻ gʻ ʼ), Cyrillic or the new alphabet (ö ğ ş ç).
+- Harf types a word once the next one is heard, usually within half a second. At each pause it checks the sentence and fixes any word it heard wrong.
+- Speech is recognized on your Mac by [tinyasr](https://github.com/dkaraush/tinyasr): no internet, and the audio is never saved or sent. Its Uzbek model, trained with kotib.ai, gets about one word in ten wrong on a standard test (FLEURS); English and Russian, fewer.
+- One recording can last up to 5 minutes.
+
+`mac/build.sh test-speech` checks recognition on English and Russian sentences spoken by macOS voices.
 
 ### Sharing it as a .dmg
 
@@ -115,7 +130,7 @@ For Russian words: **i'=ы**, **''=ь** (two apostrophes), **sh''=щ** ("soft ш
 shared/profiles.json       default rules, built into both apps
 shared/typing-tests.json   typing tests both apps must pass
 shared/strings.json        menus and windows in each language, built into both apps
-mac/                       Swift menu bar app   (mac/build.sh, mac/build.sh test)
+mac/                       Swift menu bar app   (mac/build.sh, mac/build.sh test, mac/build.sh test-speech)
 windows/                   C# tray app          (windows/build.sh, windows/build.sh test)
 ```
 
@@ -126,3 +141,10 @@ The conversion engine exists twice: `mac/Sources/Engine.swift` and `windows/Core
 - Password fields are skipped.
 - Harf replaces letters by sending Backspace and then the new letter. A few autocomplete fields, such as a browser's address bar, can occasionally mix that up.
 - A word that ends in an apostrophe gets ъ in Cyrillic mode, for example a closing `'` quote.
+- Dictation is Mac-only for now.
+- Dictation starts half a second after you press right ⌥, so wait for the bar before you speak.
+- Fixing a word means deleting back to it and typing again, so the end of a sentence can flicker for a moment at a pause.
+
+## License
+
+Harf is free software under the [GNU General Public License v3.0 or later](LICENSE). Dictation uses [tinyasr](https://github.com/dkaraush/tinyasr) and its models, which are under the same license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for tinyasr, Silero VAD and the training data.

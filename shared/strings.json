@@ -888,6 +888,156 @@
       "uz-Latn": "Harf ishga tusha olmadi",
       "uz-Cyrl": "Harf ишга туша олмади",
       "ru": "Harf не запустился"
+    },
+    "mac.dictation.title": {
+      "en": "Dictation",
+      "uz-Latn": "Ovozli yozish",
+      "uz-Cyrl": "Овозли ёзиш",
+      "ru": "Диктовка"
+    },
+    "mac.dictation.toggle": {
+      "en": "Dictate by voice",
+      "uz-Latn": "Ovoz bilan yozish",
+      "uz-Cyrl": "Овоз билан ёзиш",
+      "ru": "Голосовой ввод"
+    },
+    "mac.dictation.language": {
+      "en": "Language",
+      "uz-Latn": "Til",
+      "uz-Cyrl": "Тил",
+      "ru": "Язык"
+    },
+    "mac.dictation.automatic": {
+      "en": "Detect automatically",
+      "uz-Latn": "Avtomatik aniqlash",
+      "uz-Cyrl": "Автоматик аниқлаш",
+      "ru": "Определять автоматически"
+    },
+    "mac.dictation.uzbek": {
+      "en": "Uzbek",
+      "uz-Latn": "Oʻzbekcha",
+      "uz-Cyrl": "Ўзбекча",
+      "ru": "Узбекский"
+    },
+    "mac.dictation.alphabet": {
+      "en": "Uzbek alphabet",
+      "uz-Latn": "Oʻzbekcha alifbo",
+      "uz-Cyrl": "Ўзбекча алифбо",
+      "ru": "Узбекский алфавит"
+    },
+    "mac.dictation.latin": {
+      "en": "Latin (oʻ gʻ)",
+      "uz-Latn": "Lotin (oʻ gʻ)",
+      "uz-Cyrl": "Лотин (oʻ gʻ)",
+      "ru": "Латиница (oʻ gʻ)"
+    },
+    "mac.dictation.cyrillic": {
+      "en": "Cyrillic",
+      "uz-Latn": "Kirill",
+      "uz-Cyrl": "Кирилл",
+      "ru": "Кириллица"
+    },
+    "mac.dictation.newAlphabet": {
+      "en": "New alphabet (ö ğ ş ç)",
+      "uz-Latn": "Yangi alifbo (ö ğ ş ç)",
+      "uz-Cyrl": "Янги алифбо (ö ğ ş ç)",
+      "ru": "Новый алфавит (ö ğ ş ç)"
+    },
+    "mac.dictation.english": {
+      "en": "English",
+      "uz-Latn": "Inglizcha",
+      "uz-Cyrl": "Инглизча",
+      "ru": "Английский"
+    },
+    "mac.dictation.russian": {
+      "en": "Russian",
+      "uz-Latn": "Ruscha",
+      "uz-Cyrl": "Русча",
+      "ru": "Русский"
+    },
+    "mac.dictation.how": {
+      "en": "How",
+      "uz-Latn": "Qanday",
+      "uz-Cyrl": "Қандай",
+      "ru": "Как"
+    },
+    "mac.dictation.holdKey": {
+      "en": "hold {0}, speak, let go",
+      "uz-Latn": "{0} tugmasini bosib turing, gapiring va qoʻyib yuboring",
+      "uz-Cyrl": "{0} тугмасини босиб туринг, гапиринг ва қўйиб юборинг",
+      "ru": "удерживайте {0}, говорите, отпустите"
+    },
+    "mac.dictation.microphone": {
+      "en": "Microphone",
+      "uz-Latn": "Mikrofon",
+      "uz-Cyrl": "Микрофон",
+      "ru": "Микрофон"
+    },
+    "mac.dictation.askFirst": {
+      "en": "macOS asks the first time",
+      "uz-Latn": "Birinchi marta macOS soʻraydi",
+      "uz-Cyrl": "Биринчи марта macOS сўрайди",
+      "ru": "macOS спросит в первый раз"
+    },
+    "mac.dictation.note": {
+      "en": "Words are typed as you speak. With Detect automatically, Harf tells from your first words whether you speak Uzbek, English or Russian. Speech becomes text on this Mac: nothing is sent anywhere.",
+      "uz-Latn": "Soʻzlar gapirayotganingizda yoziladi. Avtomatik aniqlashda Harf birinchi soʻzlaringizdan oʻzbekcha, inglizcha yoki ruscha gapirayotganingizni bilib oladi. Nutq shu kompyuterning oʻzida matnga aylanadi: hech narsa hech qayerga yuborilmaydi.",
+      "uz-Cyrl": "Сўзлар гапираётганингизда ёзилади. Автоматик аниқлашда Harf биринчи сўзларингиздан ўзбекча, инглизча ёки русча гапираётганингизни билиб олади. Нутқ шу компьютернинг ўзида матнга айланади: ҳеч нарса ҳеч қаерга юборилмайди.",
+      "ru": "Слова печатаются, пока вы говорите. В режиме «Определять автоматически» Harf по первым словам понимает, говорите ли вы по-узбекски, по-английски или по-русски. Речь превращается в текст прямо на этом Mac: ничего никуда не отправляется."
+    },
+    "mac.dictation.micDenied": {
+      "en": "Harf can't use the microphone",
+      "uz-Latn": "Harf mikrofondan foydalana olmayapti",
+      "uz-Cyrl": "Harf микрофондан фойдалана олмаяпти",
+      "ru": "Harf не может использовать микрофон"
+    },
+    "mac.dictation.micDeniedNote": {
+      "en": "Turn on Harf in the list that opens (Privacy & Security → Microphone), then hold right ⌥ again.",
+      "uz-Latn": "Ochilgan roʻyxatda (Privacy & Security → Microphone) Harf yonidagi tugmani yoqing, soʻng oʻng ⌥ tugmasini yana bosib turing.",
+      "uz-Cyrl": "Очилган рўйхатда (Privacy & Security → Microphone) Harf ёнидаги тугмани ёқинг, сўнг ўнг ⌥ тугмасини яна босиб туринг.",
+      "ru": "Включите Harf в открывшемся списке («Конфиденциальность и безопасность» → «Микрофон»), затем снова удерживайте правую ⌥."
+    },
+    "mac.dictation.noMic": {
+      "en": "No microphone found",
+      "uz-Latn": "Mikrofon topilmadi",
+      "uz-Cyrl": "Микрофон топилмади",
+      "ru": "Микрофон не найден"
+    },
+    "mac.dictation.failed": {
+      "en": "Dictation didn't work",
+      "uz-Latn": "Ovozli yozish ishlamadi",
+      "uz-Cyrl": "Овозли ёзиш ишламади",
+      "ru": "Диктовка не сработала"
+    },
+    "mac.menu.dictationHint": {
+      "en": "Hold right ⌥ Option and speak to dictate",
+      "uz-Latn": "Ovozli yozish: oʻng ⌥ Option tugmasini bosib turing",
+      "uz-Cyrl": "Овозли ёзиш: ўнг ⌥ Option тугмасини босиб туринг",
+      "ru": "Диктовка: удерживайте правую ⌥ Option"
+    },
+    "mac.menu.dictationOff": {
+      "en": "Off",
+      "uz-Latn": "Oʻchiq",
+      "uz-Cyrl": "Ўчиқ",
+      "ru": "Выключена"
+    },
+    "mac.badge.listening": {
+      "en": "Listening… let go of right ⌥ to finish",
+      "uz-Latn": "Tinglanmoqda… tugatish uchun oʻng ⌥ tugmasini qoʻyib yuboring",
+      "uz-Cyrl": "Тингланмоқда… тугатиш учун ўнг ⌥ тугмасини қўйиб юборинг",
+      "ru": "Слушаю… отпустите правую ⌥, чтобы закончить"
+    },
+    "mac.badge.working": {
+      "en": "Turning speech into text…",
+      "uz-Latn": "Nutq matnga aylantirilmoqda…",
+      "uz-Cyrl": "Нутқ матнга айлантирилмоқда…",
+      "ru": "Превращаю речь в текст…"
+    },
+    "mac.about.speech": {
+      "en": "Dictation uses tinyasr (GPL-3.0), which runs on this Mac. Its Uzbek model was trained with kotib.ai.",
+      "uz-Latn": "Ovozli yozish shu kompyuterda ishlaydigan tinyasr (GPL-3.0) yordamida ishlaydi. Uning oʻzbek modeli kotib.ai bilan birga oʻrgatilgan.",
+      "uz-Cyrl": "Овозли ёзиш шу компьютерда ишлайдиган tinyasr (GPL-3.0) ёрдамида ишлайди. Унинг ўзбек модели kotib.ai билан бирга ўргатилган.",
+      "ru": "Диктовка работает на tinyasr (GPL-3.0) прямо на этом Mac. Узбекская модель обучена вместе с kotib.ai."
     }
   }
 }

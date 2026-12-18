@@ -8,8 +8,17 @@ final class KeyboardHook {
     var session: TypingSession?
     /// Called when the toggle key (a lone tap of right ⌥ Option) is pressed.
     var onToggle: (() -> Void)?
+    /// Right ⌥ Option held on its own for half a second: start dictating.
+    var onHoldStart: (() -> Void)?
+    /// The held key was let go: finish dictating.
+    var onHoldEnd: (() -> Void)?
+    /// Another key or a click came while it was held: it was a shortcut, so forget the recording.
+    var onHoldCancel: (() -> Void)?
     /// Return true to leave typing alone for now (e.g. while editing rules in Settings).
     var isSuspended: (() -> Bool)?
+    /// True right after dictation typed something, until a key, a click or another app:
+    /// the next dictation then goes on after it with a space.
+    var followsDictation = false
 
     var isRunning: Bool { tap != nil }
 
@@ -18,6 +27,10 @@ final class KeyboardHook {
     /// Stamped on the events Harf types itself, so it never rewrites its own output.
     private static let marker: Int64 = 0x4841_5246 // "HARF"
     private var rightOptionDownAt: TimeInterval?
+    /// A tap is shorter than this; a hold that lasts this long starts dictation.
+    private static let holdTime: TimeInterval = 0.5
+    private var holdTimer: DispatchWorkItem?
+    private var isHolding = false
 
     private enum Key {
         static let backspace: Int64 = 51
@@ -69,15 +82,17 @@ final class KeyboardHook {
             return pass
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             // A click can move the cursor anywhere.
-            rightOptionDownAt = nil
+            interruptHold()
+            followsDictation = false
             session?.reset()
             return pass
         case .flagsChanged:
             handleModifier(event)
             return pass
         case .keyDown:
-            rightOptionDownAt = nil
             if event.getIntegerValueField(.eventSourceUserData) == Self.marker { return pass }
+            interruptHold()
+            followsDictation = false
             return handleKeyDown(proxy: proxy, event: event) ? nil : pass
         default:
             return pass
@@ -120,19 +135,78 @@ final class KeyboardHook {
         }
     }
 
-    /// A quick tap of right ⌥ Option on its own toggles Harf on/off.
+    /// A quick tap of right ⌥ Option on its own toggles Harf on/off; holding it dictates.
     private func handleModifier(_ event: CGEvent) {
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         guard keyCode == Key.rightOption else {
-            rightOptionDownAt = nil
+            // Another modifier with right ⌥ (⇧⌥, ⌘⌥…) is the start of a shortcut.
+            interruptHold()
             return
         }
         let now = ProcessInfo.processInfo.systemUptime
         if event.flags.contains(.maskAlternate) {
             rightOptionDownAt = now
-        } else if let downAt = rightOptionDownAt, now - downAt < 0.5 {
-            rightOptionDownAt = nil
-            DispatchQueue.main.async { self.onToggle?() }
+            let timer = DispatchWorkItem { [weak self] in
+                guard let self, self.rightOptionDownAt == now else { return }
+                self.isHolding = true
+                self.onHoldStart?()
+            }
+            holdTimer?.cancel()
+            holdTimer = timer
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.holdTime, execute: timer)
+        } else {
+            holdTimer?.cancel()
+            holdTimer = nil
+            if isHolding {
+                isHolding = false
+                rightOptionDownAt = nil
+                DispatchQueue.main.async { self.onHoldEnd?() }
+            } else if let downAt = rightOptionDownAt, now - downAt < Self.holdTime {
+                rightOptionDownAt = nil
+                DispatchQueue.main.async { self.onToggle?() }
+            }
+        }
+    }
+
+    /// Right ⌥ was part of something else: no toggle, and no dictation.
+    private func interruptHold() {
+        rightOptionDownAt = nil
+        holdTimer?.cancel()
+        holdTimer = nil
+        if isHolding {
+            isHolding = false
+            DispatchQueue.main.async { self.onHoldCancel?() }
+        }
+    }
+
+    /// Changes what dictation typed: `delete` backspaces, then `insert`, as if from the keyboard.
+    /// The text goes a few characters per key event: some apps drop longer ones.
+    func replaceTyped(delete: Int, insert: String) {
+        session?.reset()
+        for _ in 0..<delete { postOutside(keyCode: CGKeyCode(Key.backspace), units: []) }
+        var chunk: [UInt16] = []
+        for character in insert {
+            let units = Array(String(character).utf16)
+            if chunk.count + units.count > 16 {
+                postOutside(keyCode: 0, units: chunk)
+                chunk.removeAll()
+            }
+            chunk += units
+        }
+        if !chunk.isEmpty { postOutside(keyCode: 0, units: chunk) }
+    }
+
+    /// Posts a key press from outside the tap. With no flags, so a held ⌥ doesn't turn Backspace into "delete word".
+    private func postOutside(keyCode: CGKeyCode, units: [UInt16]) {
+        for keyDown in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: keyDown) else { continue }
+            event.flags = []
+            if !units.isEmpty {
+                units.withUnsafeBufferPointer {
+                    event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: $0.baseAddress)
+                }
+            }
+            event.post(tap: .cgSessionEventTap)
         }
     }
 

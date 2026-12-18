@@ -24,5 +24,7 @@
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Harf nutqingizni shu kompyuterda matnga aylantiradi. Harf превращает вашу речь в текст на этом Mac. Harf turns your speech into text on this Mac.</string>
 </dict>
 </plist>

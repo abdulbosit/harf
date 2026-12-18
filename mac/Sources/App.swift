@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var reloadTimer: Timer?
     private var changes: AnyCancellable?
     private var languageChanges: AnyCancellable?
+    private var dictationProblems: AnyCancellable?
+    private var dictationBar: DictationBar?
     private var welcomeWindow: NSWindow?
     private var settingsWindow: NSWindow?
 
@@ -46,6 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         languageChanges = model.$language.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in
             self?.languageDidChange()
         }
+        dictationBar = DictationBar(live: model.live)
+        dictationProblems = model.$dictationProblem.compactMap { $0 }.receive(on: DispatchQueue.main).sink { [weak self] problem in
+            self?.model.dictationProblem = nil
+            self?.showDictationProblem(problem)
+        }
         // While Settings is in front, keys are left alone so rules can be typed in plain Latin.
         model.hook.isSuspended = { [weak self] in self?.settingsWindow?.isKeyWindow == true }
 
@@ -60,7 +67,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         // Switching apps moves the cursor: forget the half-typed word.
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.model.hook.session?.reset() }
+        ) { [weak self] _ in
+            self?.model.hook.session?.reset()
+            self?.model.hook.followsDictation = false
+        }
     }
 
     /// Opening Harf again from Finder or Launchpad shows Settings.
@@ -78,6 +88,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private func updateBadge() {
         guard let button = statusItem?.button else { return }
+        // While dictating, a microphone: red while listening, grey while turning speech into text.
+        if model.dictationState != .idle {
+            let listening = model.dictationState == .listening
+            let symbol = NSImage(systemSymbolName: listening ? "mic.fill" : "ellipsis.circle",
+                                 accessibilityDescription: tr(listening ? "mac.badge.listening" : "mac.badge.working"))
+            button.image = symbol?.withSymbolConfiguration(.init(pointSize: 14, weight: .semibold))
+            button.contentTintColor = listening ? .systemRed : .secondaryLabelColor
+            button.imagePosition = .imageOnly
+            button.toolTip = tr(listening ? "mac.badge.listening" : "mac.badge.working")
+            return
+        }
+        button.image = nil
+        button.contentTintColor = nil
+        button.imagePosition = .noImage
         let active = model.activeProfile
         let text: String
         let color: NSColor
@@ -138,6 +162,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let hint = NSMenuItem(title: tr("mac.menu.hint"), action: nil, keyEquivalent: "")
         hint.isEnabled = false
         menu.addItem(hint)
+        if model.dictationOn {
+            let dictationHint = NSMenuItem(title: tr("mac.menu.dictationHint"), action: nil, keyEquivalent: "")
+            dictationHint.isEnabled = false
+            menu.addItem(dictationHint)
+        }
+
+        menu.addItem(.separator())
+        let dictationMenu = NSMenu()
+        for language in DictationLanguage.allCases {
+            let entry = item(language.name, #selector(selectDictationLanguage(_:)))
+            entry.representedObject = language.rawValue
+            entry.state = model.dictationOn && model.dictationLanguage == language ? .on : .off
+            dictationMenu.addItem(entry)
+        }
+        // How Uzbek is written: under its own heading, as it applies to detected Uzbek too.
+        dictationMenu.addItem(.separator())
+        let alphabetHeading = NSMenuItem(title: tr("mac.dictation.alphabet"), action: nil, keyEquivalent: "")
+        alphabetHeading.isEnabled = false
+        dictationMenu.addItem(alphabetHeading)
+        for alphabet in UzbekAlphabet.allCases {
+            let entry = item(alphabet.name, #selector(selectUzbekAlphabet(_:)))
+            entry.representedObject = alphabet.rawValue
+            entry.state = model.uzbekAlphabet == alphabet ? .on : .off
+            entry.indentationLevel = 1
+            dictationMenu.addItem(entry)
+        }
+        dictationMenu.addItem(.separator())
+        let dictationOff = item(tr("mac.menu.dictationOff"), #selector(selectDictationLanguage(_:)))
+        dictationOff.state = model.dictationOn ? .off : .on
+        dictationMenu.addItem(dictationOff)
+        menu.addItem(submenu(dictationMenu, tr("mac.dictation.title")))
 
         menu.addItem(.separator())
         menu.addItem(item(tr("menu.editRules"), #selector(editRules)))
@@ -156,6 +211,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func selectProfile(_ sender: NSMenuItem) {
         model.select(sender.representedObject as? String)
+    }
+
+    /// A language turns dictation on in it; the item without one turns dictation off.
+    @objc private func selectDictationLanguage(_ sender: NSMenuItem) {
+        if let language = (sender.representedObject as? String).flatMap(DictationLanguage.init) {
+            model.dictationLanguage = language
+            model.dictationOn = true
+        } else {
+            model.dictationOn = false
+        }
+    }
+
+    @objc private func selectUzbekAlphabet(_ sender: NSMenuItem) {
+        if let alphabet = (sender.representedObject as? String).flatMap(UzbekAlphabet.init) {
+            model.uzbekAlphabet = alphabet
+        }
+    }
+
+    private func showDictationProblem(_ problem: Dictation.Problem) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        switch problem {
+        case .microphoneDenied:
+            alert.messageText = tr("mac.dictation.micDenied")
+            alert.informativeText = tr("mac.dictation.micDeniedNote")
+            alert.addButton(withTitle: tr("mac.openSystemSettings"))
+            alert.addButton(withTitle: tr("common.cancel"))
+            if alert.runModal() == .alertFirstButtonReturn { model.openMicrophoneSettings() }
+            return
+        case .noMicrophone:
+            alert.messageText = tr("mac.dictation.noMic")
+        case let .failed(error):
+            alert.messageText = tr("mac.dictation.failed")
+            alert.informativeText = describe(error)
+        }
+        alert.addButton(withTitle: tr("common.ok"))
+        alert.runModal()
     }
 
     @objc private func allowAccess() {

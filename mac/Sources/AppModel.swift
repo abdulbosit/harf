@@ -35,13 +35,54 @@ final class AppModel: ObservableObject {
         set { defaults.set(newValue, forKey: "didShowWelcome") }
     }
 
+    // MARK: Dictation settings
+
+    let dictation = Dictation()
+    /// What the listening bar shows. Kept apart, so its many updates don't redraw everything else.
+    let live = LiveDictation()
+    @Published private(set) var dictationState: Dictation.State = .idle
+    /// Something went wrong while dictating; the app shows it and clears it.
+    @Published var dictationProblem: Dictation.Problem?
+
+    /// Holding right ⌥ Option dictates. On unless switched off in Settings.
+    @Published var dictationOn: Bool {
+        didSet { defaults.set(dictationOn, forKey: "dictationOn") }
+    }
+    /// Automatic unless a language is picked in Settings or the menu.
+    @Published var dictationLanguage: DictationLanguage {
+        didSet { defaults.set(dictationLanguage.rawValue, forKey: "dictationSpeaks") }
+    }
+    @Published var uzbekAlphabet: UzbekAlphabet {
+        didSet { defaults.set(uzbekAlphabet.rawValue, forKey: "dictationAlphabet") }
+    }
+
     init() {
         // The language chosen before, or else the best match for this Mac's languages.
         let saved = UserDefaults.standard.string(forKey: "language")
         language = saved.flatMap { Strings.supports($0) ? $0 : nil } ?? Strings.match(Locale.preferredLanguages)
+        dictationOn = UserDefaults.standard.object(forKey: "dictationOn") as? Bool ?? true
+        let stored = UserDefaults.standard
+        dictationLanguage = stored.string(forKey: "dictationSpeaks").flatMap(DictationLanguage.init) ?? .automatic
+        // At first, the Uzbek of the alphabet being typed in, or the one picked in Harf 0.1's dictation menu.
+        let typingIn = stored.string(forKey: "activeProfile") ?? stored.string(forKey: "lastProfile")
+        let picked = ["uz-Latn": UzbekAlphabet.latin, "uz-Cyrl": .cyrillic, "uz-new": .new][stored.string(forKey: "dictationLanguage") ?? ""]
+        uzbekAlphabet = stored.string(forKey: "dictationAlphabet").flatMap(UzbekAlphabet.init)
+            ?? picked ?? UzbekAlphabet.matching(alphabet: typingIn)
         Strings.current = language
         activeId = defaults.string(forKey: "activeProfile")
         hook.onToggle = { [weak self] in self?.toggle() }
+        hook.onHoldStart = { [weak self] in self?.startDictation() }
+        hook.onHoldEnd = { [weak self] in self?.dictation.finish() }
+        hook.onHoldCancel = { [weak self] in self?.dictation.cancel() }
+        dictation.onStateChange = { [weak self] state in
+            self?.dictationState = state
+            self?.live.state = state
+        }
+        dictation.onLanguage = { [weak self] in self?.speaks($0) }
+        dictation.onEvents = { [weak self] in self?.heard($0) }
+        dictation.onLevel = { [weak self] in self?.live.hear(level: $0) }
+        dictation.onProblem = { [weak self] in self?.dictationProblem = $0 }
+        dictation.onTooLong = { [weak self] in self?.dictation.finish() }
     }
 
     // MARK: Alphabets
@@ -95,6 +136,55 @@ final class AppModel: ObservableObject {
         } else {
             hook.session = nil
             if activeId != nil { setActive(nil) }
+        }
+    }
+
+    // MARK: Dictation
+
+    /// The words of the dictation going on, and what of them is typed.
+    private var transcript = LiveTranscript()
+    private var screen = ScreenText()
+    /// Turns tinyasr's text into the letters chosen (its Uzbek Latin into oʻ gʻ ʼ or ö ğ ş ç).
+    private var spell: (String) -> String = { $0 }
+    /// A space before the first word when this dictation goes on from the last one.
+    private var lead = ""
+
+    private func startDictation() {
+        guard dictationOn, hasAccess, hook.isSuspended?() != true else { return }
+        transcript = LiveTranscript()
+        screen = ScreenText()
+        lead = hook.followsDictation ? " " : ""
+        spell = { $0 }
+        // With automatic, the bar shows a globe until the language is heard.
+        live.begin(badge: Spoken(dictationLanguage, uzbek: uzbekAlphabet)?.badge ?? "")
+        dictation.start(dictationLanguage, uzbek: uzbekAlphabet)
+    }
+
+    /// The dictation's language is known: spell its words with that alphabet, and show its badge.
+    private func speaks(_ spoken: Spoken) {
+        // The person's own rules for that alphabet if they changed them, else Harf's.
+        if let id = spoken.alphabet, let alphabet = profile(withId: id) ?? original(of: id) {
+            let engine = Transliterator(profile: alphabet)
+            spell = { engine.convert($0) }
+        } else {
+            spell = { $0 }
+        }
+        live.heard(badge: spoken.badge)
+    }
+
+    /// New words from tinyasr: type what changed.
+    private func heard(_ events: [SpeechEvent]) {
+        transcript.apply(events)
+        let text = transcript.text
+        if let change = screen.update(to: text.isEmpty ? "" : lead + spell(text)) {
+            hook.replaceTyped(delete: change.delete, insert: change.insert)
+        }
+        hook.followsDictation = !screen.shown.isEmpty
+    }
+
+    func openMicrophoneSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+            NSWorkspace.shared.open(url)
         }
     }
 

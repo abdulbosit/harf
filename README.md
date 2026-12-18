@@ -12,6 +12,8 @@ Oddiy inglizcha klaviaturada oʻzbekcha yozing. Harf harflarni yozish paytidayoq
 
 Harflar yozish paytida oʻzgaradi: kirill rejimida `c` darhol ц boʻladi, undan keyin bosilgan `h` esa uni ч ga aylantiradi.
 
+Macda **ovoz bilan yozish** ham mumkin: oʻng ⌥ Option tugmasini bosib turing va oʻzbekcha, inglizcha yoki ruscha gapiring: Harf qaysi til ekanini oʻzi aniqlaydi va soʻzlaringizni gapirayotganingizda kursor turgan joyga yozadi, oʻzbekchasini siz tanlagan alifboda. Ovozingiz Macdan tashqariga chiqmaydi.
+
 ## Yuklab olish
 
 Windows uchun **Harf.exe** yoki Mac uchun **.dmg** faylini [soʻnggi relizdan](https://github.com/abdulbosit/harf/releases/latest) yuklab oling.
@@ -27,13 +29,26 @@ Yoki quyida koʻrsatilganidek oʻzingiz yigʻing.
 mac/build.sh install
 ```
 
-Bu buyruq dasturni yigʻadi, /Applications papkasiga nusxalaydi va ochadi. Buning uchun Xcode yoki Command Line Tools kerak.
+Bu buyruq dasturni yigʻadi, /Applications papkasiga nusxalaydi va ochadi. Buning uchun Xcode yoki Command Line Tools, ovozli yozish uchun esa [Rust](https://rustup.rs) kerak. Birinchi yigʻishda tinyasr manba kodi, uning oʻzbek hamda ingliz-rus modellari va til aniqlagichi (taxminan 75 MB) GitHubdan yuklab olinadi.
 
 Birinchi ishga tushirishda xush kelibsiz oynasi sizni uch qadamdan olib oʻtadi: Accessibility ruxsatini berish (System Settings → Privacy & Security → Accessibility), alifbo tanlash va sinab koʻrish. Bu ruxsat Harf bosilgan tugmalarni koʻrishi va almashtirishi uchun kerak. Ruxsat berilmaguncha menyu satrida `⚠︎ Harf` koʻrinib turadi.
 
 - Harf dasturini yoqish yoki oʻchirish uchun **oʻng ⌥ Option** tugmasining oʻzini bir marta bosing.
+- Ovoz bilan yozish uchun **oʻng ⌥ Option** tugmasini yarim soniya bosib turing (pastga qarang).
 - Rejim tanlash yoki **Sozlamalar…** (⌘,) oynasini ochish uchun menyu satridagi belgini (`ЎЗ` / `OʻZ` / `ÖZ` / `EN`) bosing. Sozlamalarda alifbolaringiz va ularning qoidalari, **Tizimga kirishda Harf ochilsin** sozlamasi va qoidalar fayli bor.
 - Apple Development sertifikatingiz boʻlsa, dastur shu sertifikat bilan imzolanadi va qayta yigʻilganda macOS Accessibility ruxsatini saqlab qoladi. Sertifikat boʻlmasa, dastur sertifikatsiz (ad-hoc) imzolanadi va har safar qayta yigʻilgandan keyin ruxsatni yana berish kerak boʻladi.
+
+### Ovozli yozish
+
+**Oʻng ⌥ Option** tugmasini bosib turing. Ekranning pastida til va ovozingizni koʻrsatuvchi kichik, tugma shaklidagi panel paydo boʻladi: gapiring, Harf soʻzlaringizni gapirayotganingizda kursor turgan joyga yozib boradi. Tugatgach, tugmani qoʻyib yuboring. Birinchi marta macOS Harf mikrofondan foydalanishiga ruxsat soʻraydi.
+
+- Harf tilni oʻzi aniqlaydi: nutqingizning birinchi bir soniyasidan oʻzbekcha, inglizcha va ruschani ajratadi (tinyasr tarkibidagi tinylid yordamida), til aniqlanmaguncha panelda globus koʻrinadi. Soʻzlar til aniqlangach yozila boshlaydi. Buni chetlab oʻtish uchun tilni menyu satridagi **Ovozli yozish** bandida yoki Sozlamalar → Umumiy boʻlimida tanlang. Ovozli yozishni oʻsha yerda oʻchirib qoʻyish ham mumkin.
+- Oʻzbekcha qaysi alifboda yozilishini ham oʻsha yerda tanlaysiz: lotin (oʻ gʻ ʼ), kirill yoki yangi alifbo (ö ğ ş ç).
+- Harf soʻzni undan keyingi soʻz eshitilgach yozadi, odatda yarim soniya ichida. Har bir pauzada gapni tekshiradi va notoʻgʻri eshitilgan soʻzni tuzatadi.
+- Nutq Macning oʻzida [tinyasr](https://github.com/dkaraush/tinyasr) yordamida taniladi: internet kerak emas, ovoz saqlanmaydi va hech qayerga yuborilmaydi. kotib.ai bilan birga oʻrgatilgan oʻzbek modeli standart sinovda (FLEURS) taxminan har oʻn soʻzdan birida xato qiladi, inglizcha va ruschada xato kamroq.
+- Bitta yozuv 5 daqiqagacha davom etishi mumkin.
+
+`mac/build.sh test-speech` buyrugʻi macOS ovozlari aytgan inglizcha va ruscha gaplarda nutq qanday tanilishini tekshiradi.
 
 ### .dmg sifatida ulashish
 
@@ -115,7 +130,7 @@ Ruscha soʻzlar uchun: **i'=ы**, **''=ь** (ikkita apostrof), **sh''=щ** («yu
 shared/profiles.json       standart qoidalar, ikkala dasturga ham joylangan
 shared/typing-tests.json   ikkala dastur oʻtishi shart boʻlgan yozish testlari
 shared/strings.json        menyu va oynalar matni har bir tilda, ikkala dasturga ham joylangan
-mac/                       Swift tilidagi menyu satri dasturi      (mac/build.sh, mac/build.sh test)
+mac/                       Swift tilidagi menyu satri dasturi      (mac/build.sh, mac/build.sh test, mac/build.sh test-speech)
 windows/                   C# tilidagi vazifalar paneli dasturi    (windows/build.sh, windows/build.sh test)
 ```
 
@@ -126,3 +141,10 @@ Almashtirish mexanizmi ikki marta yozilgan: `mac/Sources/Engine.swift` va `windo
 - Parol maydonlarida Harf ishlamaydi.
 - Harf harfni almashtirish uchun avval Backspace, keyin yangi harfni yuboradi. Avtomatik toʻldiradigan ayrim maydonlar, masalan brauzerning manzil satri, baʼzan buni chalkashtirib yuborishi mumkin.
 - Kirill rejimida apostrof bilan tugagan soʻz oxiriga ъ qoʻyiladi, masalan yopuvchi `'` qoʻshtirnoqda.
+- Ovozli yozish hozircha faqat Macda ishlaydi.
+- Ovozli yozish oʻng ⌥ bosilgandan yarim soniya keyin boshlanadi, shuning uchun gapirishdan oldin panel chiqishini kuting.
+- Soʻzni tuzatish uchun Harf unga qadar oʻchirib, qaytadan yozadi, shuning uchun pauzada gap oxiri bir lahza miltillashi mumkin.
+
+## Litsenziya
+
+Harf — erkin dastur, [GNU General Public License v3.0 yoki undan keyingi versiyasi](LICENSE) asosida tarqatiladi. Ovozli yozish [tinyasr](https://github.com/dkaraush/tinyasr) va uning modellaridan foydalanadi, ular ham shu litsenziya ostida. tinyasr, Silero VAD va oʻrgatish maʼlumotlari haqida [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) faylida yozilgan.

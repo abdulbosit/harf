@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 enum SettingsPage: Hashable {
@@ -63,6 +64,7 @@ struct SettingsView: View {
 private struct GeneralSettings: View {
     @ObservedObject var model: AppModel
     @State private var problem: String?
+    @State private var microphone = AVCaptureDevice.authorizationStatus(for: .audio)
 
     var body: some View {
         Form {
@@ -89,6 +91,37 @@ private struct GeneralSettings: View {
                 }
             } footer: {
                 Text(tr("mac.settings.switchNote"))
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle(tr("mac.dictation.toggle"), isOn: $model.dictationOn)
+                Picker(tr("mac.dictation.language"), selection: $model.dictationLanguage) {
+                    ForEach(DictationLanguage.allCases) { Text($0.name).tag($0) }
+                }
+                .disabled(!model.dictationOn)
+                Picker(tr("mac.dictation.alphabet"), selection: $model.uzbekAlphabet) {
+                    ForEach(UzbekAlphabet.allCases) { Text($0.name).tag($0) }
+                }
+                .disabled(!model.dictationOn || model.dictationLanguage == .english || model.dictationLanguage == .russian)
+                LabeledContent(tr("mac.dictation.how")) {
+                    KeySentence(key: "mac.dictation.holdKey")
+                }
+                LabeledContent(tr("mac.dictation.microphone")) {
+                    switch microphone {
+                    case .authorized:
+                        Label(tr("mac.settings.allowed"), systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    case .notDetermined:
+                        Text(tr("mac.dictation.askFirst")).foregroundStyle(.secondary)
+                    default:
+                        Button(tr("mac.openSystemSettings")) { model.openMicrophoneSettings() }
+                    }
+                }
+            } header: {
+                Text(tr("mac.dictation.title"))
+            } footer: {
+                Text(tr("mac.dictation.note"))
                     .foregroundStyle(.secondary)
             }
 
@@ -129,6 +162,10 @@ private struct GeneralSettings: View {
         .formStyle(.grouped)
         .navigationTitle(tr("settings.general"))
         .onAppear { model.refreshLoginItem() }
+        // Coming back from System Settings: show whether the microphone is allowed now.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+        }
         .alert(tr("mac.settings.loginError"), isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button(tr("common.ok")) { problem = nil }
         } message: {
@@ -556,6 +593,14 @@ private struct AboutPage: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 360)
                 .padding(.top, 6)
+            Text(tr("mac.about.speech"))
+                .font(.caption)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: 360)
+                .padding(.top, 4)
+            Link("github.com/dkaraush/tinyasr", destination: URL(string: "https://github.com/dkaraush/tinyasr")!)
+                .font(.caption)
             Button(tr("about.showWelcome"), action: onShowWelcome)
                 .padding(.top, 12)
         }
