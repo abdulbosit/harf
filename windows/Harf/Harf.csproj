@@ -32,5 +32,7 @@
     <EmbeddedResource Include="..\..\shared\profiles.json" LogicalName="Harf.profiles.json" />
     <EmbeddedResource Include="..\..\shared\strings.json" LogicalName="Harf.strings.json" />
     <EmbeddedResource Include="..\..\icon\Harf.ico" LogicalName="Harf.Harf.ico" />
+    <!-- Dictation: tinyasr.dll and its models, put in build/speech by build.sh (when it can build the DLL). -->
+    <EmbeddedResource Include="..\build\speech\*" LogicalName="Harf.speech.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

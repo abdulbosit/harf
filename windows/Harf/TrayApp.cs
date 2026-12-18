@@ -13,6 +13,7 @@ namespace Harf
         private readonly ContextMenuStrip menu;
         private readonly KeyboardHook hook;
         private readonly HarfModel model;
+        private readonly Dictation dictation;
         private readonly System.Windows.Forms.Timer reloadTimer;
         private Icon currentIcon;
         private WelcomeWindow welcome;
@@ -59,6 +60,15 @@ namespace Harf
 
             hook = new KeyboardHook(ui);
             model = new HarfModel(hook);
+            dictation = new Dictation(ui);
+            DictationBar bar = null;
+            if (windowsProblem == null)
+            {
+                try { bar = new DictationBar(); } catch (Exception) { }
+            }
+            model.AttachDictation(dictation, bar);
+            dictation.Problem += message =>
+                MessageBox.Show(message, "Harf", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             model.Changed += UpdateIcon;
             hook.Toggle += model.Toggle;
             // While Settings is in front, keys are left alone so rules can be typed in plain Latin.
@@ -157,6 +167,10 @@ namespace Harf
 
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(Note(L.T("win.menu.hint")));
+            if (model.DictationOn && Dictation.Supported) menu.Items.Add(Note(L.T("win.menu.dictationHint")));
+
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(DictationMenu());
 
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(L.T("menu.editRules"), null, (s, e) => ShowSettings(model.ActiveId ?? model.Profiles.FirstOrDefault()?.Id));
@@ -167,6 +181,43 @@ namespace Harf
         }
 
         private static ToolStripMenuItem Note(string text) => new ToolStripMenuItem(text) { Enabled = false };
+
+        /// Dictation: which language (or detect it), how Uzbek is written, or off.
+        private ToolStripMenuItem DictationMenu()
+        {
+            var root = new ToolStripMenuItem(L.T("dictation.title"));
+            if (!Dictation.Supported)
+            {
+                root.DropDownItems.Add(Note(L.T("win.dictation.unavailable")));
+                return root;
+            }
+            void Language(DictationLanguage language, string key) =>
+                root.DropDownItems.Add(new ToolStripMenuItem(L.T(key), null, (s, e) =>
+                {
+                    model.DictationLanguage = language;
+                    model.DictationOn = true;
+                }) { Checked = model.DictationOn && model.DictationLanguage == language });
+            Language(DictationLanguage.Automatic, "dictation.automatic");
+            Language(DictationLanguage.Uzbek, "dictation.uzbek");
+            Language(DictationLanguage.English, "dictation.english");
+            Language(DictationLanguage.Russian, "dictation.russian");
+            root.DropDownItems.Add(new ToolStripSeparator());
+            root.DropDownItems.Add(Note(L.T("dictation.alphabet")));
+            void Alphabet(UzbekAlphabet alphabet, string key) =>
+                root.DropDownItems.Add(new ToolStripMenuItem("    " + L.T(key), null, (s, e) => model.UzbekAlphabet = alphabet)
+                {
+                    Checked = model.UzbekAlphabet == alphabet,
+                });
+            Alphabet(UzbekAlphabet.Latin, "dictation.latin");
+            Alphabet(UzbekAlphabet.Cyrillic, "dictation.cyrillic");
+            Alphabet(UzbekAlphabet.New, "dictation.newAlphabet");
+            root.DropDownItems.Add(new ToolStripSeparator());
+            root.DropDownItems.Add(new ToolStripMenuItem(L.T("dictation.off"), null, (s, e) => model.DictationOn = false)
+            {
+                Checked = !model.DictationOn,
+            });
+            return root;
+        }
 
         // MARK: Windows
 
@@ -237,6 +288,7 @@ namespace Harf
         private void Quit()
         {
             reloadTimer.Stop();
+            dictation.Dispose();
             welcome?.Close();
             settings?.Close();
             hook.Dispose();

@@ -71,12 +71,15 @@ final class AppModel: ObservableObject {
         Strings.current = language
         activeId = defaults.string(forKey: "activeProfile")
         hook.onToggle = { [weak self] in self?.toggle() }
-        hook.onHoldStart = { [weak self] in self?.startDictation() }
+        hook.onHoldStart = { [weak self] in self?.startDictation(handsFree: false) }
+        hook.onDoubleTap = { [weak self] in self?.startDictation(handsFree: true) }
+        hook.onShiftTap = { [weak self] in self?.convertSelection(to: nil) }
         hook.onHoldEnd = { [weak self] in self?.dictation.finish() }
         hook.onHoldCancel = { [weak self] in self?.dictation.cancel() }
         dictation.onStateChange = { [weak self] state in
             self?.dictationState = state
             self?.live.state = state
+            if state != .listening { self?.hook.handsFree = false }
         }
         dictation.onLanguage = { [weak self] in self?.speaks($0) }
         dictation.onEvents = { [weak self] in self?.heard($0) }
@@ -149,8 +152,8 @@ final class AppModel: ObservableObject {
     /// A space before the first word when this dictation goes on from the last one.
     private var lead = ""
 
-    private func startDictation() {
-        guard dictationOn, hasAccess, hook.isSuspended?() != true else { return }
+    private func startDictation(handsFree: Bool) {
+        guard dictationOn, hasAccess, hook.isSuspended?() != true, dictationState == .idle else { return }
         transcript = LiveTranscript()
         screen = ScreenText()
         lead = hook.followsDictation ? " " : ""
@@ -158,28 +161,72 @@ final class AppModel: ObservableObject {
         // With automatic, the bar shows a globe until the language is heard.
         live.begin(badge: Spoken(dictationLanguage, uzbek: uzbekAlphabet)?.badge ?? "")
         dictation.start(dictationLanguage, uzbek: uzbekAlphabet)
+        hook.handsFree = handsFree && dictation.state == .listening
     }
 
     /// The dictation's language is known: spell its words with that alphabet, and show its badge.
+    /// With English and Russian this comes again when the speaker switches; the spelling stays as it is.
     private func speaks(_ spoken: Spoken) {
-        // The person's own rules for that alphabet if they changed them, else Harf's.
+        // The person's own rules for that alphabet if they changed them, else Harf's. tinyasr's Uzbek Latin can
+        // write ş ç ğ ö (mostly in Russian words): back to sh ch gʻ oʻ first, which the new alphabet's rules turn
+        // into ş ç ğ ö again.
         if let id = spoken.alphabet, let alphabet = profile(withId: id) ?? original(of: id) {
             let engine = Transliterator(profile: alphabet)
-            spell = { engine.convert($0) }
+            spell = { engine.convert(Self.plainLatin($0)) }
         } else {
             spell = { $0 }
         }
         live.heard(badge: spoken.badge)
     }
 
+    private static func plainLatin(_ text: String) -> String {
+        var plain = ""
+        for character in text {
+            switch character {
+            case "ş": plain += "sh"
+            case "Ş": plain += "Sh"
+            case "ç": plain += "ch"
+            case "Ç": plain += "Ch"
+            case "ğ": plain += "g'"
+            case "Ğ": plain += "G'"
+            case "ö": plain += "o'"
+            case "Ö": plain += "O'"
+            default: plain.append(character)
+            }
+        }
+        return plain
+    }
+
     /// New words from tinyasr: type what changed.
     private func heard(_ events: [SpeechEvent]) {
         transcript.apply(events)
-        let text = transcript.text
-        if let change = screen.update(to: text.isEmpty ? "" : lead + spell(text)) {
+        // English words in Uzbek dictation keep their spelling: those of a sentence the helper heard as English,
+        // and words with letters Uzbek Latin doesn't use.
+        let text = transcript.text { word in
+            word.english == true || SpeechWord.isForeign(word.text) ? word.text : self.spell(word.text)
+        }
+        if let change = screen.update(to: text.isEmpty ? "" : lead + text) {
             hook.replaceTyped(delete: change.delete, insert: change.insert)
         }
         hook.followsDictation = !screen.shown.isEmpty
+    }
+
+    // MARK: Converting selected text
+
+    private lazy var selection = SelectionConverter(hook: hook)
+
+    /// Rewrites the text selected in the app in front into `target`, or with nil into the other alphabet:
+    /// Cyrillic becomes Latin (the new alphabet if that is what Harf types in), Latin becomes Cyrillic.
+    func convertSelection(to target: UzbekAlphabet?) {
+        guard hasAccess else { return }
+        let rules = { (id: String) in self.profile(withId: id) ?? self.original(of: id) ?? ProfileStore.builtIn()[0] }
+        let converter = AlphabetConverter(cyrillic: Transliterator(profile: rules("cyrillic")),
+                                          newAlphabet: Transliterator(profile: rules("new-latin")))
+        let typesNew = activeId == "new-latin" || (activeId == nil && lastId == "new-latin")
+        selection.convert(with: converter) { from in
+            if let target { return target }
+            return from == .cyrillic ? (typesNew ? .new : .latin) : .cyrillic
+        }
     }
 
     func openMicrophoneSettings() {

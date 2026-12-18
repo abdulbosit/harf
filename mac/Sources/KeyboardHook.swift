@@ -6,14 +6,20 @@ import ApplicationServices
 final class KeyboardHook {
     /// nil = off: keys pass through untouched (the toggle key still works).
     var session: TypingSession?
-    /// Called when the toggle key (a lone tap of right ⌥ Option) is pressed.
+    /// A lone tap of right ⌥ Option: switch Harf on or off.
     var onToggle: (() -> Void)?
     /// Right ⌥ Option held on its own for half a second: start dictating.
     var onHoldStart: (() -> Void)?
-    /// The held key was let go: finish dictating.
+    /// The held key was let go, or (hands-free) tapped again: finish dictating.
     var onHoldEnd: (() -> Void)?
-    /// Another key or a click came while it was held: it was a shortcut, so forget the recording.
+    /// Another key or a click came while dictating: it was a shortcut, or the cursor moved, so stop at once.
     var onHoldCancel: (() -> Void)?
+    /// Right ⌥ tapped twice: dictate hands-free until it is tapped again.
+    var onDoubleTap: (() -> Void)?
+    /// ⇧ held and right ⌥ tapped: convert the selected text to the other alphabet.
+    var onShiftTap: (() -> Void)?
+    /// Set while dictating hands-free: a tap of right ⌥ then stops it, and other keys and clicks cancel it.
+    var handsFree = false
     /// Return true to leave typing alone for now (e.g. while editing rules in Settings).
     var isSuspended: (() -> Bool)?
     /// True right after dictation typed something, until a key, a click or another app:
@@ -31,6 +37,11 @@ final class KeyboardHook {
     private static let holdTime: TimeInterval = 0.5
     private var holdTimer: DispatchWorkItem?
     private var isHolding = false
+    /// Two taps closer than this are a double tap. A single tap's toggle waits this long to be sure.
+    private static let doubleTapTime: TimeInterval = 0.35
+    private var lastTapAt: TimeInterval?
+    private var pendingToggle: DispatchWorkItem?
+    private var shiftWithOption = false
 
     private enum Key {
         static let backspace: Int64 = 51
@@ -82,6 +93,7 @@ final class KeyboardHook {
             return pass
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             // A click can move the cursor anywhere.
+            toggleNow()
             interruptHold()
             followsDictation = false
             session?.reset()
@@ -91,6 +103,8 @@ final class KeyboardHook {
             return pass
         case .keyDown:
             if event.getIntegerValueField(.eventSourceUserData) == Self.marker { return pass }
+            // A tap's toggle still waiting for a second tap happens now, before this key is typed.
+            toggleNow()
             interruptHold()
             followsDictation = false
             return handleKeyDown(proxy: proxy, event: event) ? nil : pass
@@ -135,45 +149,78 @@ final class KeyboardHook {
         }
     }
 
-    /// A quick tap of right ⌥ Option on its own toggles Harf on/off; holding it dictates.
+    /// Right ⌥ Option on its own: a tap toggles Harf on/off, a double tap dictates hands-free, holding it dictates
+    /// until it is let go. With ⇧ held, a tap converts the selected text.
     private func handleModifier(_ event: CGEvent) {
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         guard keyCode == Key.rightOption else {
-            // Another modifier with right ⌥ (⇧⌥, ⌘⌥…) is the start of a shortcut.
+            // Another modifier with right ⌥ (⌘⌥, ⌃⌥…) is the start of a shortcut; while dictating hands-free,
+            // it is the start of typing. (⇧ pressed first, then a tap of right ⌥, is the convert shortcut.)
             interruptHold()
             return
         }
         let now = ProcessInfo.processInfo.systemUptime
         if event.flags.contains(.maskAlternate) {
             rightOptionDownAt = now
+            shiftWithOption = event.flags.contains(.maskShift)
+            guard !shiftWithOption else { return }
             let timer = DispatchWorkItem { [weak self] in
                 guard let self, self.rightOptionDownAt == now else { return }
                 self.isHolding = true
+                self.toggleNow()
                 self.onHoldStart?()
             }
             holdTimer?.cancel()
             holdTimer = timer
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.holdTime, execute: timer)
+            return
+        }
+        holdTimer?.cancel()
+        holdTimer = nil
+        if isHolding {
+            isHolding = false
+            rightOptionDownAt = nil
+            DispatchQueue.main.async { self.onHoldEnd?() }
+            return
+        }
+        guard let downAt = rightOptionDownAt, now - downAt < Self.holdTime else { return }
+        rightOptionDownAt = nil
+        if shiftWithOption {
+            DispatchQueue.main.async { self.onShiftTap?() }
+        } else if handsFree {
+            lastTapAt = nil
+            DispatchQueue.main.async { self.onHoldEnd?() }
+        } else if let last = lastTapAt, now - last < Self.doubleTapTime {
+            lastTapAt = nil
+            pendingToggle?.cancel()
+            pendingToggle = nil
+            DispatchQueue.main.async { self.onDoubleTap?() }
         } else {
-            holdTimer?.cancel()
-            holdTimer = nil
-            if isHolding {
-                isHolding = false
-                rightOptionDownAt = nil
-                DispatchQueue.main.async { self.onHoldEnd?() }
-            } else if let downAt = rightOptionDownAt, now - downAt < Self.holdTime {
-                rightOptionDownAt = nil
-                DispatchQueue.main.async { self.onToggle?() }
+            lastTapAt = now
+            let toggle = DispatchWorkItem { [weak self] in
+                self?.pendingToggle = nil
+                self?.onToggle?()
             }
+            pendingToggle = toggle
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.doubleTapTime, execute: toggle)
         }
     }
 
-    /// Right ⌥ was part of something else: no toggle, and no dictation.
+    /// A single tap's toggle that is still waiting for a possible second tap happens at once.
+    private func toggleNow() {
+        guard let toggle = pendingToggle else { return }
+        pendingToggle = nil
+        lastTapAt = nil
+        toggle.cancel()
+        onToggle?()
+    }
+
+    /// Right ⌥ was part of something else, or the cursor may have moved: no toggle, and no dictation.
     private func interruptHold() {
         rightOptionDownAt = nil
         holdTimer?.cancel()
         holdTimer = nil
-        if isHolding {
+        if isHolding || handsFree {
             isHolding = false
             DispatchQueue.main.async { self.onHoldCancel?() }
         }
@@ -194,6 +241,15 @@ final class KeyboardHook {
             chunk += units
         }
         if !chunk.isEmpty { postOutside(keyCode: 0, units: chunk) }
+    }
+
+    /// Presses ⌘ and a key (C to copy, V to paste) in the app in front.
+    func pressCommand(_ keyCode: CGKeyCode) {
+        for keyDown in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: keyDown) else { continue }
+            event.flags = .maskCommand
+            event.post(tap: .cgSessionEventTap)
+        }
     }
 
     /// Posts a key press from outside the tap. With no flags, so a held ⌥ doesn't turn Backspace into "delete word".

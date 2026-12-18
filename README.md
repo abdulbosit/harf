@@ -12,7 +12,7 @@ Oddiy inglizcha klaviaturada oʻzbekcha yozing. Harf harflarni yozish paytidayoq
 
 Harflar yozish paytida oʻzgaradi: kirill rejimida `c` darhol ц boʻladi, undan keyin bosilgan `h` esa uni ч ga aylantiradi.
 
-Macda **ovoz bilan yozish** ham mumkin: oʻng ⌥ Option tugmasini bosib turing va oʻzbekcha, inglizcha yoki ruscha gapiring: Harf qaysi til ekanini oʻzi aniqlaydi va soʻzlaringizni gapirayotganingizda kursor turgan joyga yozadi, oʻzbekchasini siz tanlagan alifboda. Ovozingiz Macdan tashqariga chiqmaydi.
+**Ovoz bilan yozish** ham mumkin: Macda oʻng ⌥ Option, Windowsda oʻng Ctrl tugmasini bosib turing va oʻzbekcha, inglizcha yoki ruscha gapiring. Harf qaysi til ekanini oʻzi aniqlaydi va soʻzlaringizni gapirayotganingizda kursor turgan joyga yozadi, oʻzbekchasini siz tanlagan alifboda. Ovozingiz kompyuteringizdan tashqariga chiqmaydi.
 
 ## Yuklab olish
 
@@ -34,7 +34,8 @@ Bu buyruq dasturni yigʻadi, /Applications papkasiga nusxalaydi va ochadi. Bunin
 Birinchi ishga tushirishda xush kelibsiz oynasi sizni uch qadamdan olib oʻtadi: Accessibility ruxsatini berish (System Settings → Privacy & Security → Accessibility), alifbo tanlash va sinab koʻrish. Bu ruxsat Harf bosilgan tugmalarni koʻrishi va almashtirishi uchun kerak. Ruxsat berilmaguncha menyu satrida `⚠︎ Harf` koʻrinib turadi.
 
 - Harf dasturini yoqish yoki oʻchirish uchun **oʻng ⌥ Option** tugmasining oʻzini bir marta bosing.
-- Ovoz bilan yozish uchun **oʻng ⌥ Option** tugmasini yarim soniya bosib turing (pastga qarang).
+- Ovoz bilan yozish uchun **oʻng ⌥ Option** tugmasini yarim soniya bosib turing (pastga qarang) yoki tugmani ushlab turmasdan yozish uchun uni **ikki marta bosing**. Toʻxtatish uchun yana bir marta bosing.
+- Belgilangan matnni boshqa alifboga oʻgirish uchun **⇧ Shift tugmasini bosib turib, oʻng ⌥ tugmasini bosing**: kirill lotinga, lotin kirillga oʻgiriladi. Menyu satridagi **Belgilangan matnni oʻgirish** bandi uchala alifbodan istalganiga oʻgiradi.
 - Rejim tanlash yoki **Sozlamalar…** (⌘,) oynasini ochish uchun menyu satridagi belgini (`ЎЗ` / `OʻZ` / `ÖZ` / `EN`) bosing. Sozlamalarda alifbolaringiz va ularning qoidalari, **Tizimga kirishda Harf ochilsin** sozlamasi va qoidalar fayli bor.
 - Apple Development sertifikatingiz boʻlsa, dastur shu sertifikat bilan imzolanadi va qayta yigʻilganda macOS Accessibility ruxsatini saqlab qoladi. Sertifikat boʻlmasa, dastur sertifikatsiz (ad-hoc) imzolanadi va har safar qayta yigʻilgandan keyin ruxsatni yana berish kerak boʻladi.
 
@@ -46,9 +47,15 @@ Birinchi ishga tushirishda xush kelibsiz oynasi sizni uch qadamdan olib oʻtadi:
 - Oʻzbekcha qaysi alifboda yozilishini ham oʻsha yerda tanlaysiz: lotin (oʻ gʻ ʼ), kirill yoki yangi alifbo (ö ğ ş ç).
 - Harf soʻzni undan keyingi soʻz eshitilgach yozadi, odatda yarim soniya ichida. Har bir pauzada gapni tekshiradi va notoʻgʻri eshitilgan soʻzni tuzatadi.
 - Nutq Macning oʻzida [tinyasr](https://github.com/dkaraush/tinyasr) yordamida taniladi: internet kerak emas, ovoz saqlanmaydi va hech qayerga yuborilmaydi. kotib.ai bilan birga oʻrgatilgan oʻzbek modeli standart sinovda (FLEURS) taxminan har oʻn soʻzdan birida xato qiladi, inglizcha va ruschada xato kamroq.
+- Gapirayotganda tilni almashtirish mumkin. Oʻzbekcha gapirganda ruscha soʻzlar kirillda, inglizchalari lotinda yoziladi; inglizcha yoki ruschada esa har bir gap oʻz tilida yoziladi.
 - Bitta yozuv 5 daqiqagacha davom etishi mumkin.
+- Nutqni Harf ichidagi kichik yordamchi dastur taniydi. 10 daqiqa ovozli yozish boʻlmasa, u yopiladi, shuning uchun nutq modellari (100–200 MB xotira) siz faqat yozayotganingizda xotirani band qilmaydi.
 
 `mac/build.sh test-speech` buyrugʻi macOS ovozlari aytgan inglizcha va ruscha gaplarda nutq qanday tanilishini tekshiradi.
+
+### Yangilanishlar
+
+Harf kuniga bir marta GitHubda yangi versiya bor-yoʻqligini tekshiradi va uni oʻrnatishni taklif qiladi. U .dmg faylini yuklab oladi, yangi Harf aynan shu dasturchi tomonidan imzolangani va Apple tomonidan tekshirilganini (notarized) tasdiqlaydi, eskisining oʻrniga qoʻyadi va qayta ochiladi. Tekshiruvda GitHubdan faqat eng soʻnggi versiya raqami soʻraladi. Buni Sozlamalar → Umumiy → Yangilanishlar boʻlimida oʻchirib qoʻyish mumkin.
 
 ### .dmg sifatida ulashish
 
@@ -83,6 +90,7 @@ Developer ID boʻlmasa, `ADHOC=1 mac/build.sh dmg` buyrugʻi bilan yigʻilgan nu
 - Rejim tanlash yoki **Sozlamalar** oynasini ochish uchun **belgini oʻng tugma bilan bosing** (belgini ikki marta bosish ham sozlamalarni ochadi). Sozlamalarda alifbolaringiz va ularning qoidalari, **Harf Windows bilan birga ishga tushsin** sozlamasi va qoidalar fayli bor.
 - Oddiy **English (US)** klaviatura tartibidan foydalaning. **US-International** tartibida `'` tugmasi «oʻlik tugma» (dead key) boʻlib qoladi va `o'`, `g'` birikmalari ishlamaydi.
 - Administrator nomidan ishlayotgan dasturlarda harflar almashtirilmaydi, chunki Windows Harf dasturiga ularga yozishga ruxsat bermaydi.
+- Ovoz bilan yozish uchun **oʻng Ctrl** tugmasini yarim soniya bosib turing yoki tugmani ushlab turmasdan yozish uchun uni **ikki marta bosing**, xuddi Macdagidek (yuqoridagi «Ovozli yozish» boʻlimiga qarang). Tilni yoki uni avtomatik aniqlashni, oʻzbekcha qaysi alifboda yozilishini tanlash uchun belgini oʻng tugma bilan bosing → **Ovozli yozish**. Harf.exe nutq modellarini oʻzida olib yuradi va birinchi ovozli yozishda ularni `%LOCALAPPDATA%\Harf\Speech` papkasiga ochadi. Ovozli yozish uchun Intel yoki AMD protsessorli 64 bitli Windows kerak, kompyuter dasturlariga esa mikrofondan foydalanishga ruxsat berilgan boʻlishi kerak (Settings → Privacy & security → Microphone).
 
 Harf.exe faylini Windows, macOS yoki Linuxda [.NET SDK](https://dotnet.microsoft.com/download) yordamida oʻzingiz yigʻishingiz mumkin:
 
@@ -90,6 +98,8 @@ Harf.exe faylini Windows, macOS yoki Linuxda [.NET SDK](https://dotnet.microsoft
 windows/build.sh        # → windows/dist/Harf.exe
 windows/build.sh test   # umumiy yozish testlari (Windows mexanizmi uchun)
 ```
+
+Ovozli yozish uchun tinyasr.dll faylini yigʻishga [Rust](https://rustup.rs), Windowsdan boshqa tizimlarda esa bogʻlovchi (linker) sifatida MinGW-w64 ham kerak (Macda `brew install mingw-w64`). Ularsiz Harf.exe ovozli yozishsiz yigʻiladi.
 
 ## Tillar
 
@@ -131,6 +141,8 @@ shared/profiles.json       standart qoidalar, ikkala dasturga ham joylangan
 shared/typing-tests.json   ikkala dastur oʻtishi shart boʻlgan yozish testlari
 shared/strings.json        menyu va oynalar matni har bir tilda, ikkala dasturga ham joylangan
 mac/                       Swift tilidagi menyu satri dasturi      (mac/build.sh, mac/build.sh test, mac/build.sh test-speech)
+mac/Speech/                uning nutqni taniydigan yordamchisi harf-speech, tinyasr bilan
+shared/tinyasr.sh          ikkala dastur uchun tinyasr va modellarini yuklab oladi
 windows/                   C# tilidagi vazifalar paneli dasturi    (windows/build.sh, windows/build.sh test)
 ```
 
@@ -141,9 +153,11 @@ Almashtirish mexanizmi ikki marta yozilgan: `mac/Sources/Engine.swift` va `windo
 - Parol maydonlarida Harf ishlamaydi.
 - Harf harfni almashtirish uchun avval Backspace, keyin yangi harfni yuboradi. Avtomatik toʻldiradigan ayrim maydonlar, masalan brauzerning manzil satri, baʼzan buni chalkashtirib yuborishi mumkin.
 - Kirill rejimida apostrof bilan tugagan soʻz oxiriga ъ qoʻyiladi, masalan yopuvchi `'` qoʻshtirnoqda.
-- Ovozli yozish hozircha faqat Macda ishlaydi.
+- Windowsdagi ovozli yozish yangi va hozircha kam kompyuterlarda sinab koʻrilgan.
 - Ovozli yozish oʻng ⌥ bosilgandan yarim soniya keyin boshlanadi, shuning uchun gapirishdan oldin panel chiqishini kuting.
 - Soʻzni tuzatish uchun Harf unga qadar oʻchirib, qaytadan yozadi, shuning uchun pauzada gap oxiri bir lahza miltillashi mumkin.
+- Yangi alifboda oʻzbekcha ovozli yozuv ichidagi butun inglizcha gaplar, shuningdek w yoki ch tarkibiga kirmagan c harfi bor soʻzlar inglizcha yozilishini saqlaydi. Oʻzbekcha gap ichidagi *she* kabi yakka inglizcha soʻz baribir *şe* boʻlib qolishi mumkin.
+- Belgilangan matnni oʻgirish nusxalash va qoʻyish orqali ishlaydi: ular ishlaydigan har joyda ishlaydi va oddiy matn qoʻyadi.
 
 ## Litsenziya
 

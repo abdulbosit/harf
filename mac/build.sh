@@ -12,59 +12,40 @@ cd "$(dirname "$0")"
 SHARED=../shared
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
 
-# Dictation runs tinyasr (https://github.com/dkaraush/tinyasr, GPL-3.0-or-later) on the Mac itself.
-# Its source and the models Harf uses are fetched once at a fixed commit, then built with Rust.
-TINYASR_COMMIT=fcb04d3b46fde69a6f73461a75567f94d613f0f9
-TINYASR=build/tinyasr
-MODELS="uz.tzf en-ru-uk.tzf silero_vad.onnx tinylid.bin" # Uzbek; English, Russian and Ukrainian; voice; which language
-export PATH="$HOME/.cargo/bin:$PATH"
-
-fetch_tinyasr() {
-  if [[ "$(git -C "$TINYASR" rev-parse HEAD 2>/dev/null || true)" != "$TINYASR_COMMIT" ]]; then
-    rm -rf "$TINYASR"
-    git clone -q --filter=blob:none --no-checkout https://github.com/dkaraush/tinyasr.git "$TINYASR"
-    git -C "$TINYASR" checkout -q "$TINYASR_COMMIT"
-  fi
-  # Only what Harf needs: the repository holds models for 75 languages (about 1.5 GB).
-  for MODEL in $MODELS; do
-    if [[ ! -f "$TINYASR/models/$MODEL.gz" ]]; then
-      git -C "$TINYASR" sparse-checkout set --no-cone /Cargo.toml /LICENSE /src/ /include/ $(printf '/models/%s.gz ' $MODELS)
-      break
-    fi
-  done
-  mkdir -p build/models
-  for MODEL in $MODELS; do
-    [[ "build/models/$MODEL" -nt "$TINYASR/models/$MODEL.gz" ]] || gunzip -c "$TINYASR/models/$MODEL.gz" > "build/models/$MODEL"
-  done
-}
-
-# Builds libtinyasr.a for one chip: aarch64-apple-darwin (Apple silicon) or x86_64-apple-darwin (Intel).
-build_tinyasr() {
-  command -v cargo >/dev/null || { echo "Dictation needs Rust to build Harf: install it from https://rustup.rs"; exit 1; }
-  rustup target add "$1" >/dev/null 2>&1 || true
-  (cd "$TINYASR" && MACOSX_DEPLOYMENT_TARGET=13.0 cargo build -q --release --features c-api --target "$1")
-}
+source ../shared/tinyasr.sh # fetch_tinyasr, build_tinyasr, $TINYASR, $SPEECH_MODELS, $MODELS
 rust_target() { [[ "$1" == arm64 ]] && echo aarch64-apple-darwin || echo x86_64-apple-darwin; }
 
 if [[ "${1:-}" == "test" ]]; then
   mkdir -p build
   swiftc -swift-version 5 -target "$(uname -m)-apple-macos13.0" \
-    Sources/Engine.swift Sources/Strings.swift Tests/main.swift -o build/harf-tests
+    Sources/Engine.swift Sources/Strings.swift Sources/Convert.swift Sources/SpeechText.swift Tests/main.swift \
+    -o build/harf-tests
   exec build/harf-tests "$SHARED/profiles.json" "$SHARED/typing-tests.json" "$SHARED/strings.json"
 fi
+
+# Builds Harf's speech helper (Speech/) for one chip: arm64 or x86_64.
+build_helper() {
+  local TARGET
+  TARGET=$(rust_target "$1")
+  build_tinyasr "$TARGET"
+  swiftc -O -swift-version 5 -target "$1-apple-macos13.0" -import-objc-header Speech/tinyasr-bridge.h \
+    -Xcc -I"$TINYASR/include" Speech/*.swift Sources/SpeechText.swift \
+    "$TINYASR/target/$TARGET/release/libtinyasr.a" -o "build/harf-speech-$1" # static: the helper stands alone
+}
 
 if [[ "${1:-}" == "test-speech" ]]; then
   fetch_tinyasr
   TARGET=$(rust_target "$(uname -m)")
   build_tinyasr "$TARGET"
-  swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos13.0" -import-objc-header Sources/tinyasr-bridge.h \
-    -Xcc -I"$TINYASR/include" Sources/Speech.swift Tests/speech/main.swift -L "$TINYASR/target/$TARGET/release" -ltinyasr \
-    -o build/harf-speech-tests
+  build_helper "$(uname -m)"
+  swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos13.0" -import-objc-header Speech/tinyasr-bridge.h \
+    -Xcc -I"$TINYASR/include" Speech/Recognizer.swift Sources/SpeechText.swift Tests/speech/main.swift \
+    "$TINYASR/target/$TARGET/release/libtinyasr.a" -o build/harf-speech-tests
   # macOS has English and Russian voices but no Uzbek one: Uzbek is checked by speaking to Harf.
   say -v Samantha -o build/speech-en.aiff "Hello, this is a test of speech recognition. The weather in Tashkent is sunny today."
   say -v Milena -o build/speech-ru.aiff "Привет! Сегодня в Ташкенте солнечная погода, и мы проверяем распознавание речи."
   for LANG_ in en ru; do afconvert -f WAVE -d LEF32@16000 -c 1 "build/speech-$LANG_.aiff" "build/speech-$LANG_.wav"; done
-  exec build/harf-speech-tests build/models \
+  HARF_SPEECH_HELPER="build/harf-speech-$(uname -m)" exec build/harf-speech-tests "$SPEECH_MODELS" \
     "en=build/speech-en.wav=hello,test,speech,recognition,weather,tashkent,sunny" \
     "ru=build/speech-ru.wav=привет,сегодня,ташкенте,погода,распознавание"
 fi
@@ -78,21 +59,20 @@ cp "$SHARED/strings.json" "$APP/Contents/Resources/strings.json" # menus and win
 cp ../icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns" # made by icon/make-icons.sh
 fetch_tinyasr
 mkdir -p "$APP/Contents/Resources/Models" "$APP/Contents/Resources/Licenses"
-for MODEL in $MODELS; do cp "build/models/$MODEL" "$APP/Contents/Resources/Models/"; done
+for MODEL in $MODELS; do cp "$SPEECH_MODELS/$MODEL" "$APP/Contents/Resources/Models/"; done
 # GPL-3.0 for Harf and tinyasr; the notices for Silero VAD and the training data.
 cp ../LICENSE "$APP/Contents/Resources/Licenses/LICENSE"
 cp ../THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/Licenses/THIRD-PARTY-NOTICES.md"
 
-# One app for both Apple silicon and Intel Macs, each with tinyasr linked in.
+# One app for both Apple silicon and Intel Macs. Speech recognition runs in a helper next to Harf, with tinyasr
+# linked in: it quits when not needed, and the memory of the speech models goes with it.
 for ARCH in arm64 x86_64; do
-  TARGET=$(rust_target "$ARCH")
-  build_tinyasr "$TARGET"
-  swiftc -O -swift-version 5 -parse-as-library -target "$ARCH-apple-macos13.0" \
-    -import-objc-header Sources/tinyasr-bridge.h -Xcc -I"$TINYASR/include" Sources/*.swift \
-    -L "$TINYASR/target/$TARGET/release" -ltinyasr -o "build/Harf-$ARCH"
+  swiftc -O -swift-version 5 -parse-as-library -target "$ARCH-apple-macos13.0" Sources/*.swift -o "build/Harf-$ARCH"
+  build_helper "$ARCH"
 done
 lipo -create build/Harf-arm64 build/Harf-x86_64 -output "$APP/Contents/MacOS/Harf"
-rm build/Harf-arm64 build/Harf-x86_64
+lipo -create build/harf-speech-arm64 build/harf-speech-x86_64 -output "$APP/Contents/MacOS/harf-speech"
+rm build/Harf-arm64 build/Harf-x86_64 build/harf-speech-arm64 build/harf-speech-x86_64
 
 # Signing, best first:
 #  - Developer ID Application: other people's Macs open it without warnings (once notarized).
@@ -104,13 +84,17 @@ CERTS=""
 [[ -n "${ADHOC:-}" ]] || CERTS=$(security find-identity -v -p codesigning 2>/dev/null || true)
 DEVELOPER_ID=$(awk '/Developer ID Application/ {print $2; exit}' <<<"$CERTS")
 DEVELOPMENT=$(awk '/Apple Development/ {print $2; exit}' <<<"$CERTS")
+# The helper is signed first, as part of the app; it needs no entitlements (Harf records, the helper only listens).
 if [[ -n "$DEVELOPER_ID" ]]; then
+  codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$APP/Contents/MacOS/harf-speech"
   codesign --force --options runtime --timestamp --entitlements Harf.entitlements --sign "$DEVELOPER_ID" "$APP"
   echo "Signed with Developer ID"
 elif [[ -n "$DEVELOPMENT" ]]; then
+  codesign --force --sign "$DEVELOPMENT" "$APP/Contents/MacOS/harf-speech"
   codesign --force --entitlements Harf.entitlements --sign "$DEVELOPMENT" "$APP"
   echo "Signed with Apple Development certificate"
 else
+  codesign --force --sign - "$APP/Contents/MacOS/harf-speech"
   codesign --force --entitlements Harf.entitlements --sign - "$APP"
   if [[ -n "${ADHOC:-}" ]]; then echo "Signed ad-hoc (ADHOC=1)"; else echo "Signed ad-hoc (no certificate found)"; fi
 fi

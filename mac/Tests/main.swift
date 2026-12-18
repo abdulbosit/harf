@@ -97,6 +97,32 @@ let sentence = trAround("mac.try.toggleHint")
 check(sentence.before == "Клавиша" && sentence.after.hasPrefix("переключает") && tr("key.a11y", "sh", "ш").contains("sh"),
       "a sentence splits around the key drawn inside it")
 
+// Converting written text between the alphabets (Sources/Convert.swift), with the shipped rules.
+let converter = AlphabetConverter(cyrillic: Transliterator(profile: profiles.first { $0.id == "cyrillic" }!),
+                                  newAlphabet: Transliterator(profile: profiles.first { $0.id == "new-latin" }!))
+let conversions: [(String, UzbekAlphabet, String)] = [
+    ("Ўзбекистон пойтахти Тошкент шаҳри", .latin, "Oʻzbekiston poytaxti Toshkent shahri"),
+    ("ШАҲАР, Шаҳар, шаҳар", .latin, "SHAHAR, Shahar, shahar"),
+    ("Ер, ер, поезд, ёғоч, юлдуз, Яшил", .latin, "Yer, yer, poyezd, yogʻoch, yulduz, Yashil"),
+    ("цирк, милиция, маъно, Исҳоқ, сентябрь", .latin, "sirk, militsiya, maʼno, Isʼhoq, sentyabr"),
+    ("қишлоқ хўжалиги ғалаба", .latin, "qishloq xoʻjaligi gʻalaba"),
+    ("Oʻzbekiston poytaxti Toshkent shahri", .cyrillic, "Ўзбекистон пойтахти Тошкент шаҳри"),
+    ("maʼno, gʻalaba, yoʻl, ekran", .cyrillic, "маъно, ғалаба, йўл, экран"),
+    ("Oʻzbekiston, choy, Shahar, gʻalaba", .new, "Özbekiston, çoy, Şahar, ğalaba"),
+    ("Özbekiston, çoy, Şahar, ğalaba, Ishoq", .latin, "Oʻzbekiston, choy, Shahar, gʻalaba, Isʼhoq"),
+    ("Тошкент шаҳри", .new, "Toşkent şahri"),
+    ("Özbekiston, çoy", .cyrillic, "Ўзбекистон, чой"),
+]
+for (text, target, expected) in conversions {
+    let got = converter.convert(text, to: target)
+    check(got == expected, "convert to \(target.rawValue): \(text) → \(got)" + (got == expected ? "" : " (expected \(expected))"))
+}
+check(SpeechWord.isForeign("check") && SpeechWord.isForeign("Show") && SpeechWord.isForeign("Coca-Cola,")
+      && !SpeechWord.isForeign("choy") && !SpeechWord.isForeign("ruscha") && !SpeechWord.isForeign("shahar")
+      && !SpeechWord.isForeign("Тошкент"), "a word with letters Uzbek Latin doesn't use keeps its spelling in dictation")
+check(AlphabetConverter.alphabet(of: "Тошкент, OK") == .cyrillic && AlphabetConverter.alphabet(of: "Toshkent") == .latin
+      && AlphabetConverter.alphabet(of: "Toşkent") == .new, "tells which alphabet a text is in")
+
 let total = tests.count + checks
 print("\n\(total - failures)/\(total) passed")
 exit(failures == 0 ? 0 : 1)

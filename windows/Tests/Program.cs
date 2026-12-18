@@ -1,5 +1,6 @@
-// Usage: dotnet run --project Tests -- <profiles.json> <typing-tests.json>
-// Also checks shared/strings.json (next to profiles.json) against both apps' source files.
+// Usage: dotnet run --project Tests -- <profiles.json> <typing-tests.json> [<models folder> <english.wav> <russian.wav>]
+// Also checks shared/strings.json (next to profiles.json) against both apps' source files. With the models (and
+// tinyasr built for this computer next to the tests: build.sh test-speech), also checks dictation's speech code.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,9 +10,9 @@ using System.Text.RegularExpressions;
 using Harf;
 
 Console.OutputEncoding = Encoding.UTF8;
-if (args.Length != 2)
+if (args.Length != 2 && args.Length != 5)
 {
-    Console.WriteLine("usage: harf-tests <profiles.json> <typing-tests.json>");
+    Console.WriteLine("usage: harf-tests <profiles.json> <typing-tests.json> [<models folder> <english.wav> <russian.wav>]");
     return 2;
 }
 
@@ -138,7 +139,7 @@ foreach (var entry in win.Entries)
 Check(gaps.Count == 0, $"translations: {win.Entries.Count} texts, each in {string.Join(", ", languageIds)}", gaps);
 
 // Every key an app asks for must exist; every key in the file must be used by the right app.
-var quotedKey = new Regex("\"((?:common|error|language|welcome|settings|alphabet|rule|key|about|menu|mac|win)\\.[A-Za-z0-9.]+)\"");
+var quotedKey = new Regex("\"((?:common|error|language|welcome|settings|alphabet|rule|key|about|menu|dictation|mac|win)\\.[A-Za-z0-9.]+)\"");
 var xamlKey = new Regex(@"\{DynamicResource ([a-z]+\.[A-Za-z0-9.]+)\}");
 HashSet<string> KeysIn(string folder, params string[] patterns)
 {
@@ -184,6 +185,89 @@ var longTips = (from id in languageIds from p in profiles
                 let tip = StringTable.Format(win.Text("win.tray.on", id), p.Name)
                 where tip.Length > 63 select $"{id}: {tip}").ToList();
 Check(longTips.Count == 0 && languageIds.All(id => win.Text("win.tray.off", id).Length <= 63), "tray tooltips fit in 63 characters", longTips);
+
+if (args.Length == 5)
+{
+    // Dictation (Core/Speech.cs): live recognition on recordings made by macOS voices, fed in microphone-sized pieces
+    // and "typed" into a pretend screen the way Harf types, backspaces and all.
+    var models = args[2];
+    byte[] Read(string name) => File.ReadAllBytes(Path.Combine(models, name));
+    var vad = Read("silero_vad.onnx");
+    float[] Wav(string path)
+    {
+        // A WAVE file of 32-bit float samples (afconvert -d LEF32@16000 -c 1): its "data" chunk.
+        var bytes = File.ReadAllBytes(path);
+        int at = 12;
+        while (at + 8 <= bytes.Length)
+        {
+            var id = Encoding.ASCII.GetString(bytes, at, 4);
+            int size = BitConverter.ToInt32(bytes, at + 4);
+            if (id == "data")
+            {
+                var samples = new float[size / 4];
+                Buffer.BlockCopy(bytes, at + 8, samples, 0, samples.Length * 4);
+                return samples;
+            }
+            at += 8 + size + (size & 1);
+        }
+        return new float[0];
+    }
+    var quiet = new float[8000];
+    float[] Padded(float[] x) => quiet.Concat(x).Concat(quiet).ToArray();
+
+    string Dictate(SpeechModel model, string languages, float[] audio, out bool typedWhileSpeaking, out List<string> switched)
+    {
+        using (var stream = new SpeechStream(model, languages))
+        {
+            var transcript = new LiveTranscript();
+            var screen = new ScreenText();
+            var pretend = new StringBuilder();
+            bool live = false;
+            var languagesSeen = new List<string>();
+            void Apply(List<SpeechEvent> events, bool last)
+            {
+                languagesSeen.AddRange(events.Where(e => e.Type == "language").Select(e => e.Language));
+                transcript.Apply(events);
+                if (!screen.Update(transcript.Text, out int delete, out string insert)) return;
+                pretend.Length -= delete;
+                pretend.Append(insert);
+                if (!last && pretend.Length > 0) live = true;
+            }
+            for (int at = 0; at < audio.Length; at += 1600)
+                Apply(stream.Push(audio.Skip(at).Take(1600).ToArray()), false);
+            Apply(stream.Finish(), true);
+            typedWhileSpeaking = live;
+            switched = languagesSeen;
+            Check(pretend.ToString() == transcript.Text, $"{languages}: after the corrections the screen shows exactly the final text");
+            return pretend.ToString();
+        }
+    }
+
+    var english = Wav(args[3]);
+    var russian = Wav(args[4]);
+    using (var enru = new SpeechModel(Read("en-ru-uk.tzf"), vad))
+    using (var uz = new SpeechModel(Read("uz.tzf"), vad))
+    using (var detector = new LanguageDetector(Read("tinylid.bin"), vad, "uz", "en", "ru"))
+    {
+        Check(uz.Languages.Contains("uz-Latin-Russian") && uz.Languages.Contains("uz-Cyrl") && enru.Languages.Contains("ru"),
+              $"models load: {string.Join(", ", uz.Languages)}; {string.Join(", ", enru.Languages)}");
+        var text = Dictate(enru, Spoken.English.Languages(), Padded(english), out bool live, out _);
+        Check(text.ToLowerInvariant().Contains("weather") && live, $"English, typed while speaking: '{text}'");
+        text = Dictate(enru, Spoken.English.Languages(), Padded(english).Concat(Padded(russian)).ToArray(), out _, out var switched);
+        Check(text.Contains("Привет") && text.ToLowerInvariant().Contains("weather") && switched.Contains("ru"),
+              $"English then Russian in one dictation: '{text}'");
+        text = Dictate(uz, Spoken.UzbekLatin.Languages(), new float[16000], out _, out _);
+        Check(text.Length == 0, "a second of silence types nothing");
+        Check(detector.Detect(Padded(english)) == "en" && detector.Detect(Padded(russian)) == "ru" && detector.Detect(new float[32000], true) == null,
+              "the language detector tells English from Russian, and hears nothing in silence");
+    }
+    Check(Speaking.PlainLatin("Toşkent çoy öz ğalaba") == "Toshkent choy o'z g'alaba", "Uzbek Latin from tinyasr is spelled the usual way first");
+    using (var detector = new LanguageDetector(Read("tinylid.bin"), vad, "uz", "en", "ru"))
+        Check(detector.IsSurely("en", english) && !detector.IsSurely("en", russian) && !detector.IsSurely("en", new float[32000]),
+              "an English sentence inside Uzbek dictation is recognized as English, a Russian one isn't");
+    Check(SpeechWord.IsForeign("check") && SpeechWord.IsForeign("Show") && !SpeechWord.IsForeign("choy") && !SpeechWord.IsForeign("ruscha"),
+          "a word with letters Uzbek Latin doesn't use keeps its spelling in dictation");
+}
 
 int total = tests.Count + 2 + checks;
 Console.WriteLine($"\n{total - failures}/{total} passed");

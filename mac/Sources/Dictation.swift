@@ -8,102 +8,40 @@ enum DictationLanguage: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .automatic: return tr("mac.dictation.automatic")
-        case .uzbek: return tr("mac.dictation.uzbek")
-        case .english: return tr("mac.dictation.english")
-        case .russian: return tr("mac.dictation.russian")
+        case .automatic: return tr("dictation.automatic")
+        case .uzbek: return tr("dictation.uzbek")
+        case .english: return tr("dictation.english")
+        case .russian: return tr("dictation.russian")
         }
     }
 }
 
-/// How dictated Uzbek is written.
-enum UzbekAlphabet: String, CaseIterable, Identifiable {
-    case latin, cyrillic, new
-    var id: String { rawValue }
-
+extension UzbekAlphabet {
     var name: String {
         switch self {
-        case .latin: return tr("mac.dictation.latin")
-        case .cyrillic: return tr("mac.dictation.cyrillic")
-        case .new: return tr("mac.dictation.newAlphabet")
-        }
-    }
-
-    /// The Uzbek that matches an alphabet someone types in, to start with.
-    static func matching(alphabet id: String?) -> UzbekAlphabet {
-        switch id {
-        case "cyrillic": return .cyrillic
-        case "new-latin": return .new
-        default: return .latin
+        case .latin: return tr("dictation.latin")
+        case .cyrillic: return tr("dictation.cyrillic")
+        case .new: return tr("dictation.newAlphabet")
         }
     }
 }
 
-/// What one dictation is in, once known: which model listens, what it writes and how that is spelled.
-enum Spoken: Equatable {
-    case uzbek(UzbekAlphabet), english, russian
-
+extension Spoken {
     /// For a chosen language; nil for `automatic`, which has to listen first.
     init?(_ language: DictationLanguage, uzbek: UzbekAlphabet) {
         switch language {
         case .automatic: return nil
-        case .uzbek: self = .uzbek(uzbek)
+        case .uzbek: self.init(uzbek: uzbek)
         case .english: self = .english
         case .russian: self = .russian
         }
     }
-
-    /// From the language detector's code.
-    init?(detected code: String, uzbek: UzbekAlphabet) {
-        switch code {
-        case "uz": self = .uzbek(uzbek)
-        case "en": self = .english
-        case "ru": self = .russian
-        default: return nil
-        }
-    }
-
-    /// Shown while listening, like the alphabets' badges in the menu bar.
-    var badge: String {
-        switch self {
-        case .uzbek(.latin): return "OʻZ"
-        case .uzbek(.cyrillic): return "ЎЗ"
-        case .uzbek(.new): return "ÖZ"
-        case .english: return "EN"
-        case .russian: return "RU"
-        }
-    }
-
-    /// The model file in Contents/Resources/Models (made by build.sh from tinyasr's models).
-    var modelFile: String {
-        switch self {
-        case .uzbek: return "uz.tzf"
-        case .english, .russian: return "en-ru-uk.tzf"
-        }
-    }
-
-    /// The language tinyasr writes in.
-    var code: String {
-        switch self {
-        case .uzbek(.cyrillic): return "uz-Cyrl"
-        case .uzbek: return "uz-Latn"
-        case .english: return "en"
-        case .russian: return "ru"
-        }
-    }
-
-    /// The Harf alphabet whose rules turn tinyasr's Latin into the letters wanted (oʻ gʻ ʼ, or ö ğ ş ç).
-    var alphabet: String? {
-        switch self {
-        case .uzbek(.latin): return "latin"
-        case .uzbek(.new): return "new-latin"
-        default: return nil
-        }
-    }
 }
 
-/// Records from the microphone while right ⌥ Option is held and turns the speech into words as it comes,
-/// on this Mac. The audio goes straight to tinyasr and is never kept.
+/// Records from the microphone while right ⌥ Option is held and turns the speech into words as it comes, on this
+/// Mac. The speech is recognized by Harf's helper, harf-speech, which Harf starts for the first dictation and quits
+/// after ten minutes without one, so its models (100 to 200 MB of memory) don't stay in memory while Harf only types.
+/// The audio goes straight to the helper and is never kept.
 /// Everything here is called on the main thread, and calls back on it.
 final class Dictation {
     enum State { case idle, listening, finishing }
@@ -114,9 +52,15 @@ final class Dictation {
         case failed(Error)
     }
 
-    private(set) var state: State = .idle { didSet { onStateChange?(state) } }
+    private(set) var state: State = .idle {
+        didSet {
+            onStateChange?(state)
+            if state == .idle { scheduleQuit() } else { quitTimer?.invalidate() }
+        }
+    }
     var onStateChange: ((State) -> Void)?
-    /// The language this dictation is in, as soon as it is known (with `automatic`, after the first words).
+    /// The language this dictation is in, as soon as it is known (with `automatic`, after the first words),
+    /// and again whenever the speaker switches between English and Russian.
     var onLanguage: ((Spoken) -> Void)?
     /// What tinyasr recognized since the last call.
     var onEvents: (([SpeechEvent]) -> Void)?
@@ -133,22 +77,12 @@ final class Dictation {
     private var stopTimer: Timer?
     private static let longest: TimeInterval = 5 * 60
 
-    /// tinyasr runs here, one call at a time. A model is loaded the first time it is needed and kept
-    /// (about 46 MB of memory each); loading it takes a moment, and the audio waits in the queue meanwhile.
-    private let queue = DispatchQueue(label: "uz.harf.dictation", qos: .userInitiated)
-    private var models: [String: SpeechModel] = [:] // on `queue`
-    private var detector: LanguageDetector?         // on `queue`, loaded the first time it is needed (about 31 MB)
-    private var stream: SpeechStream?               // on `queue`
-    private var streamNumber = 0                    // on `queue`: which dictation `stream` belongs to
-    /// On `queue`, with `automatic`: the audio heard before the language is known, the Uzbek alphabet to use
-    /// if it is Uzbek (nil once the language is known), and how much audio the detector last looked at.
-    private var unsure: [Float] = []
-    private var detectingFor: UzbekAlphabet?
-    private var triedAt = 0
-    /// Counts dictations, so words from one that was cancelled are dropped. Main thread.
-    private var number = 0
-
-    private var modelsFolder: URL? { Bundle.main.resourceURL?.appendingPathComponent("Models") }
+    private var helper: SpeechHelper?
+    private var quitTimer: Timer?
+    /// How long the helper stays after a dictation, for the next one to start at once.
+    private static let keepHelper: TimeInterval = 10 * 60
+    /// Counts dictations, so words from one that was cancelled are dropped.
+    private var number: UInt32 = 0
 
     /// Starts listening, if macOS lets Harf use the microphone. The first time, macOS asks
     /// and nothing is recorded; holding the key again after allowing it works.
@@ -172,35 +106,27 @@ final class Dictation {
             onProblem?(.noMicrophone)
             return
         }
-        self.converter = converter
-        number += 1
-        let current = number
-        queue.async { [weak self] in
-            guard let self else { return }
-            self.streamNumber = current
-            self.stream = nil
-            self.unsure = []
-            self.triedAt = 0
-            self.detectingFor = nil
-            do {
-                if let spoken = Spoken(language, uzbek: uzbek) {
-                    try self.listen(in: spoken, for: current)
-                } else {
-                    _ = try self.languageDetector()
-                    self.detectingFor = uzbek
-                }
-            } catch {
-                self.failed(error, in: current)
-            }
+        let helper: SpeechHelper
+        do {
+            helper = try self.helper ?? startHelper()
+        } catch {
+            onProblem?(.failed(error))
+            return
         }
+        self.converter = converter
+        number &+= 1
+        let current = number
+        let request = Spoken(language, uzbek: uzbek)?.rawValue ?? "auto:\(uzbek.rawValue)"
+        helper.send(.start, current, Data(request.utf8))
         input.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
-            self?.heard(buffer, in: current)
+            self?.heard(buffer, in: current, by: helper)
         }
         do {
             engine.prepare()
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
+            helper.send(.cancel, current)
             onProblem?(.failed(error))
             return
         }
@@ -215,39 +141,15 @@ final class Dictation {
         guard state == .listening else { return }
         stopRecording()
         state = .finishing
-        let current = number
-        queue.async { [weak self] in
-            guard let self else { return }
-            var events: [SpeechEvent] = []
-            if self.streamNumber == current {
-                // Let go before the language was clear: the likeliest one, if there was any speech at all.
-                if self.stream == nil, let uzbek = self.detectingFor,
-                   let code = self.detector?.detect(self.unsure, lastChance: true),
-                   let spoken = Spoken(detected: code, uzbek: uzbek) {
-                    self.heardLanguage(spoken, for: current)
-                }
-                events = self.stream?.finish() ?? []
-            }
-            self.detectingFor = nil
-            self.stream = nil
-            self.unsure = []
-            DispatchQueue.main.async {
-                guard current == self.number else { return }
-                self.onEvents?(events)
-                self.state = .idle
-            }
-        }
+        helper?.send(.finish, number)
     }
 
     /// Stops at once and drops whatever is still on its way (another key or a click came: the cursor may have moved).
     func cancel() {
         guard state != .idle else { return }
         if state == .listening { stopRecording() }
-        number += 1
-        queue.async { [weak self] in
-            self?.stream = nil
-            self?.unsure = []
-        }
+        helper?.send(.cancel, number)
+        number &+= 1
         state = .idle
     }
 
@@ -258,70 +160,61 @@ final class Dictation {
         engine.stop()
     }
 
-    /// On the audio thread: converts the buffer to 16 kHz mono and passes it on.
-    private func heard(_ buffer: AVAudioPCMBuffer, in current: Int) {
+    /// On the audio thread: converts the buffer to 16 kHz mono and sends it to the helper.
+    private func heard(_ buffer: AVAudioPCMBuffer, in current: UInt32, by helper: SpeechHelper) {
         guard let samples = convert(buffer), !samples.isEmpty else { return }
+        helper.send(.audio, current, SpeechLink.audio(samples))
         let level = Self.loudness(samples)
         DispatchQueue.main.async { [weak self] in
             if current == self?.number { self?.onLevel?(level) }
         }
-        queue.async { [weak self] in
-            guard let self, self.streamNumber == current else { return }
-            if let stream = self.stream {
-                self.deliver(stream.push(samples), for: current)
-                return
+    }
+
+    // MARK: The helper
+
+    private func startHelper() throws -> SpeechHelper {
+        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "harf-speech"),
+              let models = Bundle.main.resourceURL?.appendingPathComponent("Models") else {
+            throw HelperError.missing
+        }
+        let started = try SpeechHelper(executable: executable, models: models)
+        started.onMessage = { [weak self] kind, number, payload in self?.helperSaid(kind, number, payload) }
+        started.onExit = { [weak self, weak started] in
+            guard let self, let started, self.helper === started else { return }
+            self.helper = nil
+            if self.state != .idle {
+                self.cancel()
+                self.onProblem?(.failed(HelperError.stopped))
             }
-            // Still listening for the language: keep the audio, and ask the detector every quarter of a second.
-            guard let uzbek = self.detectingFor else { return }
-            self.unsure += samples
-            guard self.unsure.count - self.triedAt >= 4000 else { return }
-            self.triedAt = self.unsure.count
-            if let code = self.detector?.detect(self.unsure), let spoken = Spoken(detected: code, uzbek: uzbek) {
-                self.heardLanguage(spoken, for: current)
-            }
+        }
+        helper = started
+        return started
+    }
+
+    private func helperSaid(_ kind: SpeechLink.Kind, _ said: UInt32, _ payload: Data) {
+        guard said == number, state != .idle else { return }
+        switch kind {
+        case .language:
+            if let spoken = Spoken(rawValue: String(decoding: payload, as: UTF8.self)) { onLanguage?(spoken) }
+        case .events:
+            onEvents?(SpeechEvent.parse(payload))
+        case .done:
+            if state == .finishing { state = .idle }
+        case .problem:
+            cancel()
+            onProblem?(.failed(HelperError.said(String(decoding: payload, as: UTF8.self))))
+        default:
+            break
         }
     }
 
-    /// On `queue`: the language is clear. Start recognizing, beginning with the audio kept while finding out.
-    private func heardLanguage(_ spoken: Spoken, for current: Int) {
-        detectingFor = nil
-        do {
-            try listen(in: spoken, for: current)
-            let kept = unsure
-            unsure = []
-            if let stream { deliver(stream.push(kept), for: current) }
-        } catch {
-            failed(error, in: current)
-        }
-    }
-
-    /// On `queue`: opens tinyasr in that language and says so on the main thread.
-    private func listen(in spoken: Spoken, for current: Int) throws {
-        let model = try model(spoken.modelFile)
-        guard let stream = SpeechStream(model: model, language: spoken.code) else {
-            throw SpeechModel.LoadError.unreadable("tinyasr could not start listening in \(spoken.code)")
-        }
-        self.stream = stream
-        DispatchQueue.main.async { [weak self] in
-            if current == self?.number { self?.onLanguage?(spoken) }
-        }
-    }
-
-    private func deliver(_ events: [SpeechEvent], for current: Int) {
-        guard !events.isEmpty else { return }
-        DispatchQueue.main.async { [weak self] in
-            if current == self?.number { self?.onEvents?(events) }
-        }
-    }
-
-    private func failed(_ error: Error, in current: Int) {
-        stream = nil
-        unsure = []
-        detectingFor = nil
-        DispatchQueue.main.async { [weak self] in
-            guard let self, current == self.number else { return }
-            self.cancel()
-            self.onProblem?(.failed(error))
+    /// After ten minutes without dictation the helper quits and its memory goes back to macOS.
+    private func scheduleQuit() {
+        quitTimer?.invalidate()
+        quitTimer = Timer.scheduledTimer(withTimeInterval: Self.keepHelper, repeats: false) { [weak self] _ in
+            guard let self, self.state == .idle else { return }
+            self.helper?.quit()
+            self.helper = nil
         }
     }
 
@@ -351,23 +244,59 @@ final class Dictation {
         let decibels = 10 * log10(max(power, 1e-10))
         return min(1, max(0, (decibels + 55) / 40))
     }
+}
 
-    /// Only on `queue`.
-    private func languageDetector() throws -> LanguageDetector {
-        if let detector { return detector }
-        guard let folder = modelsFolder else { throw SpeechModel.LoadError.unreadable("Harf's speech models are missing") }
-        let loaded = try LanguageDetector(model: folder.appendingPathComponent("tinylid.bin"),
-                                          vad: folder.appendingPathComponent("silero_vad.onnx"), choices: ["uz", "en", "ru"])
-        detector = loaded
-        return loaded
+enum HelperError: LocalizedError {
+    case missing, stopped, said(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .missing: return "Harf's speech recognition (harf-speech and its models) is missing from the app."
+        case .stopped: return "Harf's speech recognition stopped unexpectedly."
+        case let .said(message): return message
+        }
+    }
+}
+
+/// The running speech helper: a child process that reads SpeechLink messages on its input and answers on its output.
+final class SpeechHelper {
+    /// A message from the helper, on the main thread.
+    var onMessage: ((SpeechLink.Kind, UInt32, Data) -> Void)?
+    /// The helper ended (quit, or crashed), on the main thread.
+    var onExit: (() -> Void)?
+
+    private let process = Process()
+    private let input: FileHandle
+    /// Writes happen in order here, off the main and audio threads: a write waits while the helper is busy.
+    private let writer = DispatchQueue(label: "uz.harf.speech-helper")
+
+    init(executable: URL, models: URL) throws {
+        let toHelper = Pipe()
+        let fromHelper = Pipe()
+        process.executableURL = executable
+        process.arguments = [models.path]
+        process.standardInput = toHelper
+        process.standardOutput = fromHelper
+        process.standardError = FileHandle.nullDevice
+        input = toHelper.fileHandleForWriting
+        try process.run()
+        let output = fromHelper.fileHandleForReading
+        Thread.detachNewThread { [weak self] in
+            while let (kind, number, payload) = SpeechLink.read(from: output) {
+                DispatchQueue.main.async { self?.onMessage?(kind, number, payload) }
+            }
+            DispatchQueue.main.async { self?.onExit?() }
+        }
     }
 
-    /// Only on `queue`.
-    private func model(_ file: String) throws -> SpeechModel {
-        if let loaded = models[file] { return loaded }
-        guard let folder = modelsFolder else { throw SpeechModel.LoadError.unreadable("Harf's speech models are missing") }
-        let model = try SpeechModel(asr: folder.appendingPathComponent(file), vad: folder.appendingPathComponent("silero_vad.onnx"))
-        models[file] = model
-        return model
+    func send(_ kind: SpeechLink.Kind, _ number: UInt32, _ payload: Data = Data()) {
+        let message = SpeechLink.message(kind, number, payload)
+        // A helper that died fails the write (Harf ignores SIGPIPE); its end is reported by onExit.
+        writer.async { [input] in try? input.write(contentsOf: message) }
+    }
+
+    /// Closes the helper's input: it finishes what it is doing and quits.
+    func quit() {
+        writer.async { [input] in try? input.close() }
     }
 }

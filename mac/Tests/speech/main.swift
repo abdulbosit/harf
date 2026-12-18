@@ -1,4 +1,5 @@
-// Checks dictation's live speech recognition (Sources/Speech.swift with tinyasr) on recorded speech.
+// Checks dictation's live speech recognition (Speech/Recognizer.swift with tinyasr, Sources/SpeechText.swift)
+// on recorded speech, and the speech helper Harf runs it in (HARF_SPEECH_HELPER: the harf-speech to start).
 // The audio goes in a little at a time, as from a microphone, and the words are "typed" into a pretend
 // screen the way Harf types them, backspaces and all, to check that the text shows up while the person
 // is still speaking and that the screen ends up with exactly the final text.
@@ -48,7 +49,7 @@ struct Run {
 
 /// Streams `audio` through tinyasr in microphone-sized pieces and types the results like Harf does.
 func dictate(_ audio: [Float], with model: SpeechModel, language: String) -> Run? {
-    guard let stream = SpeechStream(model: model, language: language) else { return nil }
+    guard let stream = SpeechStream(model: model, languages: language) else { return nil }
     var transcript = LiveTranscript()
     var screen = ScreenText()
     var pretend: [Character] = []
@@ -66,10 +67,10 @@ func dictate(_ audio: [Float], with model: SpeechModel, language: String) -> Run
     var at = 0
     while at < audio.count {
         let end = min(at + piece, audio.count)
-        apply(stream.push(Array(audio[at..<end])), at: Double(end) / 16000)
+        apply(SpeechEvent.parse(stream.push(Array(audio[at..<end]))), at: Double(end) / 16000)
         at = end
     }
-    apply(stream.finish(), at: Double(audio.count) / 16000)
+    apply(SpeechEvent.parse(stream.finish()), at: Double(audio.count) / 16000)
     run.text = String(pretend)
     check(run.text == transcript.text, "\(language): after the corrections the screen shows exactly the final text")
     return run
@@ -130,6 +131,60 @@ for case_ in args.dropFirst(2) {
     let first = run.firstTypedAt ?? seconds
     check(first < seconds - 1, String(format: "%@: typing starts %.1f s into %.1f s of audio, while the speaker is still talking "
         + "(%d updates, %d backspaces to fix words; recognized in %.2f s)", parts[0], first, seconds, run.updates, run.backspaces, took))
+}
+
+/// Dictates `audio` through the helper the way Harf does; returns the languages it named, the text and how many
+/// of its final words the helper marked as English.
+func throughHelper(_ helper: String, _ request: String, _ audio: [Float]) -> (languages: [String], text: String, english: Int)? {
+    let process = Process()
+    let toHelper = Pipe(), fromHelper = Pipe()
+    process.executableURL = URL(fileURLWithPath: helper)
+    process.arguments = [folder.path]
+    process.standardInput = toHelper
+    process.standardOutput = fromHelper
+    guard (try? process.run()) != nil else { return nil }
+    let input = toHelper.fileHandleForWriting
+    try? input.write(contentsOf: SpeechLink.message(.start, 7, Data(request.utf8)))
+    var at = 0
+    while at < audio.count {
+        let end = min(at + 1600, audio.count)
+        try? input.write(contentsOf: SpeechLink.message(.audio, 7, SpeechLink.audio(Array(audio[at..<end]))))
+        at = end
+    }
+    try? input.write(contentsOf: SpeechLink.message(.finish, 7))
+    var languages: [String] = []
+    var transcript = LiveTranscript()
+    while let (kind, number, payload) = SpeechLink.read(from: fromHelper.fileHandleForReading), number == 7 {
+        switch kind {
+        case .language: languages.append(String(decoding: payload, as: UTF8.self))
+        case .events: transcript.apply(SpeechEvent.parse(payload))
+        case .problem: print("        helper: \(String(decoding: payload, as: UTF8.self))")
+        default: break
+        }
+        if kind == .done || kind == .problem { break }
+    }
+    try? input.close()
+    process.waitUntilExit()
+    return (languages, transcript.text, transcript.final.filter { $0.english == true }.count)
+}
+
+if let helper = ProcessInfo.processInfo.environment["HARF_SPEECH_HELPER"], args.count >= 4 {
+    let quiet = [Float](repeating: 0, count: 8000)
+    let english = samples(args[2].components(separatedBy: "=")[1])
+    let russian = samples(args[3].components(separatedBy: "=")[1])
+    let auto = throughHelper(helper, "auto:latin", quiet + english + quiet)
+    check(auto?.languages.first == "en" && auto?.text.lowercased().contains("tashkent") == true,
+          "the helper hears English by itself and writes it: \(auto?.languages ?? []) \"\(auto?.text ?? "")\"")
+    // Uzbek dictation in the new alphabet: an English sentence keeps its English spelling, a Russian one isn't English.
+    let inUzbek = throughHelper(helper, "uz-new", quiet + english + quiet)
+    check(inUzbek.map { $0.english > 0 && $0.english == $0.text.split(separator: " ").count } == true,
+          "an English sentence in Uzbek dictation is marked English: \(inUzbek?.english ?? 0) words of \"\(inUzbek?.text ?? "")\"")
+    let russianInUzbek = throughHelper(helper, "uz-new", quiet + russian + quiet)
+    check(russianInUzbek?.english == 0, "a Russian sentence in Uzbek dictation is not: \"\(russianInUzbek?.text ?? "")\"")
+    let mixed = throughHelper(helper, "en", quiet + english + quiet + quiet + russian + quiet)
+    let text = mixed?.text.lowercased() ?? ""
+    check(text.contains("tashkent") && text.contains("привет") && mixed?.languages.contains("ru") == true,
+          "English then Russian in one dictation, each in its own letters: \(mixed?.languages ?? []) \"\(mixed?.text ?? "")\"")
 }
 
 print(failures == 0 ? "All speech checks passed." : "\(failures) speech check(s) failed.")

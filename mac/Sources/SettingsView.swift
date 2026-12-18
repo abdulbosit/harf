@@ -14,6 +14,7 @@ final class SettingsRouter: ObservableObject {
 
 struct SettingsView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var updater: Updater
     @ObservedObject var router: SettingsRouter
     var onShowWelcome: () -> Void
 
@@ -41,7 +42,7 @@ struct SettingsView: View {
         } detail: {
             switch router.page ?? .general {
             case .general:
-                GeneralSettings(model: model)
+                GeneralSettings(model: model, updater: updater)
             case let .alphabet(id):
                 AlphabetSettings(model: model, profileId: id).id(id)
             case .about:
@@ -63,6 +64,7 @@ struct SettingsView: View {
 
 private struct GeneralSettings: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var updater: Updater
     @State private var problem: String?
     @State private var microphone = AVCaptureDevice.authorizationStatus(for: .audio)
 
@@ -89,23 +91,29 @@ private struct GeneralSettings: View {
                 LabeledContent(tr("settings.switch")) {
                     KeySentence(key: "mac.settings.tapKey")
                 }
+                LabeledContent(tr("mac.menu.convert")) {
+                    KeySentence(key: "mac.settings.convertKey")
+                }
             } footer: {
                 Text(tr("mac.settings.switchNote"))
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Toggle(tr("mac.dictation.toggle"), isOn: $model.dictationOn)
-                Picker(tr("mac.dictation.language"), selection: $model.dictationLanguage) {
+                Toggle(tr("dictation.toggle"), isOn: $model.dictationOn)
+                Picker(tr("dictation.language"), selection: $model.dictationLanguage) {
                     ForEach(DictationLanguage.allCases) { Text($0.name).tag($0) }
                 }
                 .disabled(!model.dictationOn)
-                Picker(tr("mac.dictation.alphabet"), selection: $model.uzbekAlphabet) {
+                Picker(tr("dictation.alphabet"), selection: $model.uzbekAlphabet) {
                     ForEach(UzbekAlphabet.allCases) { Text($0.name).tag($0) }
                 }
                 .disabled(!model.dictationOn || model.dictationLanguage == .english || model.dictationLanguage == .russian)
-                LabeledContent(tr("mac.dictation.how")) {
+                LabeledContent(tr("dictation.how")) {
                     KeySentence(key: "mac.dictation.holdKey")
+                }
+                LabeledContent(tr("dictation.handsFree")) {
+                    KeySentence(key: "mac.dictation.handsFreeKey")
                 }
                 LabeledContent(tr("mac.dictation.microphone")) {
                     switch microphone {
@@ -119,9 +127,9 @@ private struct GeneralSettings: View {
                     }
                 }
             } header: {
-                Text(tr("mac.dictation.title"))
+                Text(tr("dictation.title"))
             } footer: {
-                Text(tr("mac.dictation.note"))
+                Text(tr("dictation.note"))
                     .foregroundStyle(.secondary)
             }
 
@@ -148,6 +156,25 @@ private struct GeneralSettings: View {
             }
 
             Section {
+                Toggle(tr("mac.update.auto"), isOn: $updater.checksAutomatically)
+                LabeledContent(updateStatus) {
+                    switch updater.status {
+                    case let .available(version):
+                        Button(tr("mac.update.menu", version)) { if let release = updater.release { updater.install(release) } }
+                    case .downloading, .checking:
+                        ProgressView().controlSize(.small)
+                    default:
+                        Button(tr("mac.update.checkNow")) { updater.check(byHand: false) }
+                    }
+                }
+            } header: {
+                Text(tr("mac.update.title"))
+            } footer: {
+                Text(tr("mac.update.note"))
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 LabeledContent(tr("settings.rulesFile")) {
                     HStack {
                         Button(tr("mac.showInFinder")) { NSWorkspace.shared.activateFileViewerSelecting([model.store.url]) }
@@ -170,6 +197,16 @@ private struct GeneralSettings: View {
             Button(tr("common.ok")) { problem = nil }
         } message: {
             Text(problem ?? "")
+        }
+    }
+
+    private var updateStatus: String {
+        switch updater.status {
+        case .upToDate: return tr("mac.update.latest", updater.version)
+        case let .available(version): return tr("mac.update.available", version)
+        case let .downloading(version, percent): return tr("mac.update.downloading", version, percent)
+        case .failed: return tr("mac.update.checkFailed")
+        default: return tr("about.version", updater.version)
         }
     }
 

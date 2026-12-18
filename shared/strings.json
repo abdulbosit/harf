@@ -358,6 +358,12 @@
       "uz-Cyrl": "{0} тугмасини босинг",
       "ru": "нажмите {0}"
     },
+    "mac.settings.convertKey": {
+      "en": "hold ⇧ Shift and tap {0}",
+      "uz-Latn": "⇧ Shift tugmasini bosib turib, {0} tugmasini bosing",
+      "uz-Cyrl": "⇧ Shift тугмасини босиб туриб, {0} тугмасини босинг",
+      "ru": "удерживая ⇧ Shift, нажмите {0}"
+    },
     "mac.settings.switchNote": {
       "en": "Press and release the right Option key on its own. Harf remembers which alphabet to switch back to.",
       "uz-Latn": "Oʻng Option tugmasini yolgʻiz bosib qoʻyib yuboring. Harf qaysi alifboga qaytishni eslab qoladi.",
@@ -889,73 +895,73 @@
       "uz-Cyrl": "Harf ишга туша олмади",
       "ru": "Harf не запустился"
     },
-    "mac.dictation.title": {
+    "dictation.title": {
       "en": "Dictation",
       "uz-Latn": "Ovozli yozish",
       "uz-Cyrl": "Овозли ёзиш",
       "ru": "Диктовка"
     },
-    "mac.dictation.toggle": {
+    "dictation.toggle": {
       "en": "Dictate by voice",
       "uz-Latn": "Ovoz bilan yozish",
       "uz-Cyrl": "Овоз билан ёзиш",
       "ru": "Голосовой ввод"
     },
-    "mac.dictation.language": {
+    "dictation.language": {
       "en": "Language",
       "uz-Latn": "Til",
       "uz-Cyrl": "Тил",
       "ru": "Язык"
     },
-    "mac.dictation.automatic": {
+    "dictation.automatic": {
       "en": "Detect automatically",
       "uz-Latn": "Avtomatik aniqlash",
       "uz-Cyrl": "Автоматик аниқлаш",
       "ru": "Определять автоматически"
     },
-    "mac.dictation.uzbek": {
+    "dictation.uzbek": {
       "en": "Uzbek",
       "uz-Latn": "Oʻzbekcha",
       "uz-Cyrl": "Ўзбекча",
       "ru": "Узбекский"
     },
-    "mac.dictation.alphabet": {
+    "dictation.alphabet": {
       "en": "Uzbek alphabet",
       "uz-Latn": "Oʻzbekcha alifbo",
       "uz-Cyrl": "Ўзбекча алифбо",
       "ru": "Узбекский алфавит"
     },
-    "mac.dictation.latin": {
+    "dictation.latin": {
       "en": "Latin (oʻ gʻ)",
       "uz-Latn": "Lotin (oʻ gʻ)",
       "uz-Cyrl": "Лотин (oʻ gʻ)",
       "ru": "Латиница (oʻ gʻ)"
     },
-    "mac.dictation.cyrillic": {
+    "dictation.cyrillic": {
       "en": "Cyrillic",
       "uz-Latn": "Kirill",
       "uz-Cyrl": "Кирилл",
       "ru": "Кириллица"
     },
-    "mac.dictation.newAlphabet": {
+    "dictation.newAlphabet": {
       "en": "New alphabet (ö ğ ş ç)",
       "uz-Latn": "Yangi alifbo (ö ğ ş ç)",
       "uz-Cyrl": "Янги алифбо (ö ğ ş ç)",
       "ru": "Новый алфавит (ö ğ ş ç)"
     },
-    "mac.dictation.english": {
+    "dictation.english": {
       "en": "English",
       "uz-Latn": "Inglizcha",
       "uz-Cyrl": "Инглизча",
       "ru": "Английский"
     },
-    "mac.dictation.russian": {
+    "dictation.russian": {
       "en": "Russian",
       "uz-Latn": "Ruscha",
       "uz-Cyrl": "Русча",
       "ru": "Русский"
     },
-    "mac.dictation.how": {
+    "dictation.how": {
       "en": "How",
       "uz-Latn": "Qanday",
       "uz-Cyrl": "Қандай",
@@ -966,6 +972,18 @@
       "uz-Latn": "{0} tugmasini bosib turing, gapiring va qoʻyib yuboring",
       "uz-Cyrl": "{0} тугмасини босиб туринг, гапиринг ва қўйиб юборинг",
       "ru": "удерживайте {0}, говорите, отпустите"
+    },
+    "dictation.handsFree": {
+      "en": "Hands-free",
+      "uz-Latn": "Ushlab turmasdan",
+      "uz-Cyrl": "Ушлаб турмасдан",
+      "ru": "Без удержания"
+    },
+    "mac.dictation.handsFreeKey": {
+      "en": "double-tap {0}, tap again to stop",
+      "uz-Latn": "{0} tugmasini ikki marta bosing, toʻxtatish uchun yana bosing",
+      "uz-Cyrl": "{0} тугмасини икки марта босинг, тўхтатиш учун яна босинг",
+      "ru": "дважды нажмите {0}, ещё раз, чтобы остановить"
     },
     "mac.dictation.microphone": {
       "en": "Microphone",
@@ -979,7 +997,7 @@
       "uz-Cyrl": "Биринчи марта macOS сўрайди",
       "ru": "macOS спросит в первый раз"
     },
-    "mac.dictation.note": {
+    "dictation.note": {
       "en": "Words are typed as you speak. With Detect automatically, Harf tells from your first words whether you speak Uzbek, English or Russian. Speech becomes text on this Mac: nothing is sent anywhere.",
       "uz-Latn": "Soʻzlar gapirayotganingizda yoziladi. Avtomatik aniqlashda Harf birinchi soʻzlaringizdan oʻzbekcha, inglizcha yoki ruscha gapirayotganingizni bilib oladi. Nutq shu kompyuterning oʻzida matnga aylanadi: hech narsa hech qayerga yuborilmaydi.",
       "uz-Cyrl": "Сўзлар гапираётганингизда ёзилади. Автоматик аниқлашда Harf биринчи сўзларингиздан ўзбекча, инглизча ёки русча гапираётганингизни билиб олади. Нутқ шу компьютернинг ўзида матнга айланади: ҳеч нарса ҳеч қаерга юборилмайди.",
@@ -997,29 +1015,41 @@
       "uz-Cyrl": "Очилган рўйхатда (Privacy & Security → Microphone) Harf ёнидаги тугмани ёқинг, сўнг ўнг ⌥ тугмасини яна босиб туринг.",
       "ru": "Включите Harf в открывшемся списке («Конфиденциальность и безопасность» → «Микрофон»), затем снова удерживайте правую ⌥."
     },
-    "mac.dictation.noMic": {
+    "dictation.noMic": {
       "en": "No microphone found",
       "uz-Latn": "Mikrofon topilmadi",
       "uz-Cyrl": "Микрофон топилмади",
       "ru": "Микрофон не найден"
     },
-    "mac.dictation.failed": {
+    "dictation.failed": {
       "en": "Dictation didn't work",
       "uz-Latn": "Ovozli yozish ishlamadi",
       "uz-Cyrl": "Овозли ёзиш ишламади",
       "ru": "Диктовка не сработала"
     },
     "mac.menu.dictationHint": {
-      "en": "Hold right ⌥ Option and speak to dictate",
-      "uz-Latn": "Ovozli yozish: oʻng ⌥ Option tugmasini bosib turing",
-      "uz-Cyrl": "Овозли ёзиш: ўнг ⌥ Option тугмасини босиб туринг",
-      "ru": "Диктовка: удерживайте правую ⌥ Option"
+      "en": "Hold right ⌥ Option to dictate, or double-tap it",
+      "uz-Latn": "Ovozli yozish: oʻng ⌥ Option tugmasini bosib turing yoki ikki marta bosing",
+      "uz-Cyrl": "Овозли ёзиш: ўнг ⌥ Option тугмасини босиб туринг ёки икки марта босинг",
+      "ru": "Диктовка: удерживайте правую ⌥ Option или нажмите её дважды"
     },
-    "mac.menu.dictationOff": {
+    "dictation.off": {
       "en": "Off",
       "uz-Latn": "Oʻchiq",
       "uz-Cyrl": "Ўчиқ",
       "ru": "Выключена"
+    },
+    "mac.menu.convert": {
+      "en": "Convert Selected Text",
+      "uz-Latn": "Belgilangan matnni oʻgirish",
+      "uz-Cyrl": "Белгиланган матнни ўгириш",
+      "ru": "Преобразовать выделенный текст"
+    },
+    "mac.menu.convertHint": {
+      "en": "⇧ Shift + tap right ⌥: to the other alphabet",
+      "uz-Latn": "⇧ Shift + oʻng ⌥: boshqa alifboga",
+      "uz-Cyrl": "⇧ Shift + ўнг ⌥: бошқа алифбога",
+      "ru": "⇧ Shift + правая ⌥: в другой алфавит"
     },
     "mac.badge.listening": {
       "en": "Listening… let go of right ⌥ to finish",
@@ -1038,6 +1068,138 @@
       "uz-Latn": "Ovozli yozish shu kompyuterda ishlaydigan tinyasr (GPL-3.0) yordamida ishlaydi. Uning oʻzbek modeli kotib.ai bilan birga oʻrgatilgan.",
       "uz-Cyrl": "Овозли ёзиш шу компьютерда ишлайдиган tinyasr (GPL-3.0) ёрдамида ишлайди. Унинг ўзбек модели kotib.ai билан бирга ўргатилган.",
       "ru": "Диктовка работает на tinyasr (GPL-3.0) прямо на этом Mac. Узбекская модель обучена вместе с kotib.ai."
+    },
+    "mac.update.title": {
+      "en": "Updates",
+      "uz-Latn": "Yangilanishlar",
+      "uz-Cyrl": "Янгиланишлар",
+      "ru": "Обновления"
+    },
+    "mac.update.auto": {
+      "en": "Check for updates automatically",
+      "uz-Latn": "Yangilanishlarni avtomatik tekshirish",
+      "uz-Cyrl": "Янгиланишларни автоматик текшириш",
+      "ru": "Проверять обновления автоматически"
+    },
+    "mac.update.note": {
+      "en": "Once a day Harf asks GitHub for its latest version. Nothing about you or what you type is sent.",
+      "uz-Latn": "Harf kuniga bir marta GitHubdan oʻzining eng yangi versiyasini soʻraydi. Siz yoki yozganlaringiz haqida hech narsa yuborilmaydi.",
+      "uz-Cyrl": "Harf кунига бир марта GitHubдан ўзининг энг янги версиясини сўрайди. Сиз ёки ёзганларингиз ҳақида ҳеч нарса юборилмайди.",
+      "ru": "Раз в день Harf спрашивает у GitHub, какая версия последняя. Ничего о вас и о том, что вы печатаете, не отправляется."
+    },
+    "mac.update.check": {
+      "en": "Check for Updates…",
+      "uz-Latn": "Yangilanishlarni tekshirish…",
+      "uz-Cyrl": "Янгиланишларни текшириш…",
+      "ru": "Проверить обновления…"
+    },
+    "mac.update.checkNow": {
+      "en": "Check Now",
+      "uz-Latn": "Hozir tekshirish",
+      "uz-Cyrl": "Ҳозир текшириш",
+      "ru": "Проверить сейчас"
+    },
+    "mac.update.latest": {
+      "en": "Harf {0} is the latest version.",
+      "uz-Latn": "Harf {0} — eng yangi versiya.",
+      "uz-Cyrl": "Harf {0} — энг янги версия.",
+      "ru": "Harf {0} — последняя версия."
+    },
+    "mac.update.available": {
+      "en": "Harf {0} is available",
+      "uz-Latn": "Harf {0} chiqdi",
+      "uz-Cyrl": "Harf {0} чиқди",
+      "ru": "Доступна версия Harf {0}"
+    },
+    "mac.update.availableBody": {
+      "en": "You have {0}. Harf can download the new version, put it in place of this one and open it again.",
+      "uz-Latn": "Sizda {0} versiyasi. Harf yangi versiyani yuklab olib, shu versiya oʻrniga qoʻyishi va qayta ochishi mumkin.",
+      "uz-Cyrl": "Сизда {0} версияси. Harf янги версияни юклаб олиб, шу версия ўрнига қўйиши ва қайта очиши мумкин.",
+      "ru": "У вас версия {0}. Harf может скачать новую версию, поставить её на место этой и открыть заново."
+    },
+    "mac.update.install": {
+      "en": "Install and Relaunch",
+      "uz-Latn": "Oʻrnatish va qayta ochish",
+      "uz-Cyrl": "Ўрнатиш ва қайта очиш",
+      "ru": "Установить и перезапустить"
+    },
+    "mac.update.later": {
+      "en": "Later",
+      "uz-Latn": "Keyinroq",
+      "uz-Cyrl": "Кейинроқ",
+      "ru": "Позже"
+    },
+    "mac.update.notes": {
+      "en": "What's New",
+      "uz-Latn": "Nimalar yangi",
+      "uz-Cyrl": "Нималар янги",
+      "ru": "Что нового"
+    },
+    "mac.update.menu": {
+      "en": "Update to Harf {0}…",
+      "uz-Latn": "Harf {0} ga yangilash…",
+      "uz-Cyrl": "Harf {0} га янгилаш…",
+      "ru": "Обновить до Harf {0}…"
+    },
+    "mac.update.downloading": {
+      "en": "Downloading Harf {0}… {1}%",
+      "uz-Latn": "Harf {0} yuklab olinmoqda… {1}%",
+      "uz-Cyrl": "Harf {0} юклаб олинмоқда… {1}%",
+      "ru": "Загрузка Harf {0}… {1}%"
+    },
+    "mac.update.failed": {
+      "en": "Harf couldn't update itself",
+      "uz-Latn": "Harf oʻzini yangilay olmadi",
+      "uz-Cyrl": "Harf ўзини янгилай олмади",
+      "ru": "Harf не смог обновиться"
+    },
+    "mac.update.checkFailed": {
+      "en": "Harf couldn't check for updates",
+      "uz-Latn": "Harf yangilanishlarni tekshira olmadi",
+      "uz-Cyrl": "Harf янгиланишларни текшира олмади",
+      "ru": "Harf не смог проверить обновления"
+    },
+    "mac.update.manual": {
+      "en": "You can download the new version from GitHub and drag it into Applications.",
+      "uz-Latn": "Yangi versiyani GitHubdan yuklab olib, Applications papkasiga sudrab oʻtkazishingiz mumkin.",
+      "uz-Cyrl": "Янги версияни GitHubдан юклаб олиб, Applications папкасига судраб ўтказишингиз мумкин.",
+      "ru": "Новую версию можно скачать с GitHub и перетащить в папку «Программы»."
+    },
+    "mac.update.openPage": {
+      "en": "Open Download Page",
+      "uz-Latn": "Yuklab olish sahifasini ochish",
+      "uz-Cyrl": "Юклаб олиш саҳифасини очиш",
+      "ru": "Открыть страницу загрузки"
+    },
+    "win.dictation.holdKey": {
+      "en": "hold {0}, speak, let go",
+      "uz-Latn": "{0} tugmasini bosib turing, gapiring va qoʻyib yuboring",
+      "uz-Cyrl": "{0} тугмасини босиб туринг, гапиринг ва қўйиб юборинг",
+      "ru": "удерживайте {0}, говорите, отпустите"
+    },
+    "win.dictation.handsFreeKey": {
+      "en": "double-tap {0}, tap again to stop",
+      "uz-Latn": "{0} tugmasini ikki marta bosing, toʻxtatish uchun yana bosing",
+      "uz-Cyrl": "{0} тугмасини икки марта босинг, тўхтатиш учун яна босинг",
+      "ru": "дважды нажмите {0}, ещё раз, чтобы остановить"
+    },
+    "win.menu.dictationHint": {
+      "en": "Hold right Ctrl to dictate, or double-tap it",
+      "uz-Latn": "Ovozli yozish: oʻng Ctrl tugmasini bosib turing yoki ikki marta bosing",
+      "uz-Cyrl": "Овозли ёзиш: ўнг Ctrl тугмасини босиб туринг ёки икки марта босинг",
+      "ru": "Диктовка: удерживайте правый Ctrl или нажмите его дважды"
+    },
+    "win.dictation.micNote": {
+      "en": "If nothing is typed, let desktop apps use the microphone: Windows Settings → Privacy & security → Microphone.",
+      "uz-Latn": "Hech narsa yozilmasa, kompyuter dasturlariga mikrofondan foydalanishga ruxsat bering: Windows Settings → Privacy & security → Microphone.",
+      "uz-Cyrl": "Ҳеч нарса ёзилмаса, компьютер дастурларига микрофондан фойдаланишга рухсат беринг: Windows Settings → Privacy & security → Microphone.",
+      "ru": "Если ничего не печатается, разрешите классическим приложениям доступ к микрофону: Параметры Windows → Конфиденциальность и защита → Микрофон."
+    },
+    "win.dictation.unavailable": {
+      "en": "Dictation needs a 64-bit Intel or AMD Windows.",
+      "uz-Latn": "Ovozli yozish uchun 64 bitli Intel yoki AMD protsessorli Windows kerak.",
+      "uz-Cyrl": "Овозли ёзиш учун 64 битли Intel ёки AMD процессорли Windows керак.",
+      "ru": "Для диктовки нужна 64-битная Windows на процессоре Intel или AMD."
     }
   }
 }

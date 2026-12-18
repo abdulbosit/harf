@@ -15,6 +15,19 @@ namespace Harf
         public TypingSession Session;
         /// Raised (on the UI thread) when right Ctrl is tapped on its own.
         public event Action Toggle;
+        /// Right Ctrl held on its own for half a second: start dictating.
+        public event Action HoldStart;
+        /// The held key was let go, or (hands-free) tapped again: finish dictating.
+        public event Action HoldEnd;
+        /// Another key or a click came while dictating: a shortcut, or the cursor moved, so stop at once.
+        public event Action HoldCancel;
+        /// Right Ctrl tapped twice: dictate hands-free until it is tapped again.
+        public event Action DoubleTap;
+        /// Set while dictating hands-free: a tap of right Ctrl then stops it, and other keys and clicks cancel it.
+        public bool HandsFree;
+        /// True right after dictation typed something, until a key, a click or another window: the next dictation
+        /// then goes on after it with a space.
+        public bool FollowsDictation;
         /// Return true to leave typing alone for now (e.g. while editing rules in Settings).
         public Func<bool> IsSuspended;
 
@@ -32,6 +45,14 @@ namespace Harf
         private bool rightCtrlHeld;
         private bool rightCtrlClean;
         private int rightCtrlDownAt;
+        /// A tap is shorter than this; a hold that lasts this long starts dictation (ms).
+        private const int HoldTime = 500;
+        /// Two taps closer than this are a double tap; a single tap's toggle waits this long to be sure (ms).
+        private const int DoubleTapTime = 350;
+        private bool holding;
+        private int? lastTapAt;
+        private readonly System.Windows.Forms.Timer holdTimer = new System.Windows.Forms.Timer { Interval = HoldTime };
+        private readonly System.Windows.Forms.Timer toggleTimer = new System.Windows.Forms.Timer { Interval = DoubleTapTime };
 
         /// Keys that move the cursor or end a word: forget the current word.
         private static readonly HashSet<int> WordBreakers = new HashSet<int>
@@ -56,6 +77,20 @@ namespace Harf
             ui = uiContext;
             keyboardProc = KeyboardCallback;
             mouseProc = MouseCallback;
+            holdTimer.Tick += (s, e) =>
+            {
+                holdTimer.Stop();
+                if (!rightCtrlHeld || !rightCtrlClean) return;
+                holding = true;
+                ToggleNow();
+                HoldStart?.Invoke();
+            };
+            toggleTimer.Tick += (s, e) =>
+            {
+                toggleTimer.Stop();
+                lastTapAt = null;
+                Toggle?.Invoke();
+            };
         }
 
         public bool Start()
@@ -101,7 +136,10 @@ namespace Harf
                 if (message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN || message == WM_MBUTTONDOWN)
                 {
                     // A click can move the cursor anywhere.
+                    ToggleNow();
                     rightCtrlClean = false;
+                    Interrupt();
+                    FollowsDictation = false;
                     Session?.Reset();
                 }
             }
@@ -115,7 +153,8 @@ namespace Harf
             bool up = message == WM_KEYUP || message == WM_SYSKEYUP;
             int vk = (int)info.vkCode;
 
-            // A quick tap of right Ctrl on its own toggles Harf on/off.
+            // Right Ctrl on its own: a tap toggles Harf on/off, a double tap dictates hands-free, holding it dictates
+            // until it is let go.
             if (vk == VK_RCONTROL)
             {
                 if (down && !rightCtrlHeld)
@@ -123,18 +162,32 @@ namespace Harf
                     rightCtrlHeld = true;
                     rightCtrlClean = true;
                     rightCtrlDownAt = Environment.TickCount;
+                    holdTimer.Stop();
+                    holdTimer.Start();
                 }
                 else if (up)
                 {
-                    if (rightCtrlClean && unchecked(Environment.TickCount - rightCtrlDownAt) < 500)
-                        ui.Post(_ => Toggle?.Invoke(), null);
+                    holdTimer.Stop();
+                    if (holding)
+                    {
+                        holding = false;
+                        ui.Post(_ => HoldEnd?.Invoke(), null);
+                    }
+                    else if (rightCtrlClean && unchecked(Environment.TickCount - rightCtrlDownAt) < HoldTime)
+                    {
+                        Tapped();
+                    }
                     rightCtrlHeld = false;
                     rightCtrlClean = false;
                 }
                 return false;
             }
             if (!down) return false;
+            // A tap's toggle still waiting for a second tap happens now, before this key is typed.
+            ToggleNow();
             rightCtrlClean = false;
+            Interrupt();
+            FollowsDictation = false;
 
             var session = Session;
             if (session == null || Modifiers.Contains(vk)) return false;
@@ -180,6 +233,72 @@ namespace Harf
             if (action.PassThrough) return false;
             Send(action.DeleteCount, action.Insert);
             return true;
+        }
+
+        private void Tapped()
+        {
+            int now = Environment.TickCount;
+            if (HandsFree)
+            {
+                lastTapAt = null;
+                ui.Post(_ => HoldEnd?.Invoke(), null);
+            }
+            else if (lastTapAt is int last && unchecked(now - last) < DoubleTapTime)
+            {
+                lastTapAt = null;
+                toggleTimer.Stop();
+                ui.Post(_ => DoubleTap?.Invoke(), null);
+            }
+            else
+            {
+                lastTapAt = now;
+                toggleTimer.Stop();
+                toggleTimer.Start();
+            }
+        }
+
+        /// A single tap's toggle that is still waiting for a possible second tap happens at once.
+        private void ToggleNow()
+        {
+            if (!toggleTimer.Enabled) return;
+            toggleTimer.Stop();
+            lastTapAt = null;
+            Toggle?.Invoke();
+        }
+
+        /// Another key or a click while dictating: stop at once.
+        private void Interrupt()
+        {
+            holdTimer.Stop();
+            if (holding || HandsFree)
+            {
+                holding = false;
+                ui.Post(_ => HoldCancel?.Invoke(), null);
+            }
+        }
+
+        /// Changes what dictation typed: delete backspaces, then text. While right Ctrl is held for dictation, Windows
+        /// would read them as Ctrl+Backspace (delete a word) and Ctrl+letters: Ctrl is let up around them, then pressed
+        /// again, all marked as Harf's own so the hold goes on.
+        public void ReplaceTyped(int delete, string text)
+        {
+            Session?.Reset();
+            bool ctrl = IsDown(VK_RCONTROL);
+            var inputs = new List<INPUT>();
+            if (ctrl) inputs.Add(Key((ushort)VK_RCONTROL, 0, KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY));
+            for (int i = 0; i < delete; i++)
+            {
+                inputs.Add(Key((ushort)VK_BACK, 0, 0));
+                inputs.Add(Key((ushort)VK_BACK, 0, KEYEVENTF_KEYUP));
+            }
+            foreach (var c in text)
+            {
+                inputs.Add(Key(0, c, KEYEVENTF_UNICODE));
+                inputs.Add(Key(0, c, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
+            }
+            if (ctrl) inputs.Add(Key((ushort)VK_RCONTROL, 0, KEYEVENTF_EXTENDEDKEY));
+            if (inputs.Count > 0)
+                SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf(typeof(INPUT)));
         }
 
         private static bool IsDown(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;

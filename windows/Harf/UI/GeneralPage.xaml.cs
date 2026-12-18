@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -14,11 +15,49 @@ namespace Harf
             this.model = model;
             InitializeComponent();
             Visuals.AddLanguageOptions(Languages, model, "settings-language", null, new Thickness(0, 0, 26, 6));
+            AddOptions(DictationLanguages, "dictation-language", new[]
+            {
+                (DictationLanguage.Automatic, "dictation.automatic"), (DictationLanguage.Uzbek, "dictation.uzbek"),
+                (DictationLanguage.English, "dictation.english"), (DictationLanguage.Russian, "dictation.russian"),
+            }, language => model.DictationLanguage = language);
+            AddOptions(DictationAlphabets, "dictation-alphabet", new[]
+            {
+                (UzbekAlphabet.Latin, "dictation.latin"), (UzbekAlphabet.Cyrillic, "dictation.cyrillic"),
+                (UzbekAlphabet.New, "dictation.newAlphabet"),
+            }, alphabet => model.UzbekAlphabet = alphabet);
+        }
+
+        /// One pill per choice; Refresh keeps the choice current.
+        private static void AddOptions<T>(Panel panel, string group, (T value, string key)[] options, Action<T> pick)
+        {
+            foreach (var (value, key) in options)
+            {
+                var option = new RadioButton { GroupName = group, Tag = value, Margin = new Thickness(0, 0, 8, 6) };
+                option.SetResourceReference(ContentProperty, key);
+                option.SetResourceReference(StyleProperty, "LanguagePill");
+                option.Checked += (s, e) => pick(value);
+                panel.Children.Add(option);
+            }
+        }
+
+        private static void Select<T>(Panel panel, T value)
+        {
+            foreach (var option in panel.Children.OfType<RadioButton>())
+                if (Equals(option.Tag, value) && option.IsChecked != true) option.IsChecked = true;
         }
 
         internal void Refresh()
         {
             StartupSwitch.IsChecked = model.StartWithWindows;
+            bool canDictate = Dictation.Supported;
+            DictationSwitch.IsEnabled = canDictate;
+            DictationSwitch.IsChecked = canDictate && model.DictationOn;
+            DictationOptions.IsEnabled = canDictate && model.DictationOn;
+            Select(DictationLanguages, model.DictationLanguage);
+            Select(DictationAlphabets, model.UzbekAlphabet);
+            Visuals.KeySentence(HoldSentence, "win.dictation.holdKey");
+            Visuals.KeySentence(HandsFreeSentence, "win.dictation.handsFreeKey");
+            DictationNote.Text = canDictate ? L.T("win.dictation.micNote") : L.T("win.dictation.unavailable");
             ToggleKeyHost.Content = Visuals.Keycap(L.T("win.key.rightCtrl"), 24);
 
             Visuals.SyncLanguageOptions(Languages);
@@ -51,6 +90,8 @@ namespace Harf
             card.Checked += (s, e) => { if (model.ActiveId != id) model.Select(id); };
             return card;
         }
+
+        private void DictationChanged(object sender, RoutedEventArgs e) => model.DictationOn = DictationSwitch.IsChecked == true;
 
         private void StartupChanged(object sender, RoutedEventArgs e)
         {

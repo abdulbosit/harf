@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     private let model = AppModel()
+    private let updater = Updater()
+    private var updateChanges: AnyCancellable?
     private let router = SettingsRouter()
     private var statusItem: NSStatusItem!
     private var reloadTimer: Timer?
@@ -28,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     // MARK: Launch
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Writing to a speech helper that has died must fail, not end Harf.
+        signal(SIGPIPE, SIG_IGN)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         let menu = NSMenu()
         menu.delegate = self
@@ -49,6 +53,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             self?.languageDidChange()
         }
         dictationBar = DictationBar(live: model.live)
+        updater.onAvailable = { [weak self] release in self?.offerUpdate(release) }
+        updater.onFailed = { [weak self] error, release in self?.updateFailed(error, release) }
+        updater.start()
         dictationProblems = model.$dictationProblem.compactMap { $0 }.receive(on: DispatchQueue.main).sink { [weak self] problem in
             self?.model.dictationProblem = nil
             self?.showDictationProblem(problem)
@@ -140,6 +147,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
+        switch updater.status {
+        case let .available(version):
+            menu.addItem(item(tr("mac.update.menu", version), #selector(installUpdate)))
+            menu.addItem(.separator())
+        case let .downloading(version, percent):
+            let note = NSMenuItem(title: tr("mac.update.downloading", version, percent), action: nil, keyEquivalent: "")
+            note.isEnabled = false
+            menu.addItem(note)
+            menu.addItem(.separator())
+        default:
+            break
+        }
+
         if !model.hasAccess {
             let note = NSMenuItem(title: tr("mac.menu.noAccess"), action: nil, keyEquivalent: "")
             note.isEnabled = false
@@ -169,6 +189,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
 
         menu.addItem(.separator())
+        let convertMenu = NSMenu()
+        for alphabet in [UzbekAlphabet.cyrillic, .latin, .new] {
+            let entry = item(alphabet.name, #selector(convertSelection(_:)))
+            entry.representedObject = alphabet.rawValue
+            convertMenu.addItem(entry)
+        }
+        convertMenu.addItem(.separator())
+        let convertHint = NSMenuItem(title: tr("mac.menu.convertHint"), action: nil, keyEquivalent: "")
+        convertHint.isEnabled = false
+        convertMenu.addItem(convertHint)
+        let convert = submenu(convertMenu, tr("mac.menu.convert"))
+        convert.isEnabled = model.hasAccess
+        menu.addItem(convert)
+
         let dictationMenu = NSMenu()
         for language in DictationLanguage.allCases {
             let entry = item(language.name, #selector(selectDictationLanguage(_:)))
@@ -178,7 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         // How Uzbek is written: under its own heading, as it applies to detected Uzbek too.
         dictationMenu.addItem(.separator())
-        let alphabetHeading = NSMenuItem(title: tr("mac.dictation.alphabet"), action: nil, keyEquivalent: "")
+        let alphabetHeading = NSMenuItem(title: tr("dictation.alphabet"), action: nil, keyEquivalent: "")
         alphabetHeading.isEnabled = false
         dictationMenu.addItem(alphabetHeading)
         for alphabet in UzbekAlphabet.allCases {
@@ -189,16 +223,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             dictationMenu.addItem(entry)
         }
         dictationMenu.addItem(.separator())
-        let dictationOff = item(tr("mac.menu.dictationOff"), #selector(selectDictationLanguage(_:)))
+        let dictationOff = item(tr("dictation.off"), #selector(selectDictationLanguage(_:)))
         dictationOff.state = model.dictationOn ? .off : .on
         dictationMenu.addItem(dictationOff)
-        menu.addItem(submenu(dictationMenu, tr("mac.dictation.title")))
+        menu.addItem(submenu(dictationMenu, tr("dictation.title")))
 
         menu.addItem(.separator())
         menu.addItem(item(tr("menu.editRules"), #selector(editRules)))
         let settings = item(tr("common.settings"), #selector(showSettings(_:)))
         settings.keyEquivalent = ","
         menu.addItem(settings)
+        menu.addItem(item(tr("mac.update.check"), #selector(checkForUpdates)))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: tr("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
@@ -223,10 +258,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
     }
 
+    /// The menu closes first, so the app with the selection is in front again when Harf copies it.
+    @objc private func convertSelection(_ sender: NSMenuItem) {
+        guard let alphabet = (sender.representedObject as? String).flatMap(UzbekAlphabet.init) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            self?.model.convertSelection(to: alphabet)
+        }
+    }
+
     @objc private func selectUzbekAlphabet(_ sender: NSMenuItem) {
         if let alphabet = (sender.representedObject as? String).flatMap(UzbekAlphabet.init) {
             model.uzbekAlphabet = alphabet
         }
+    }
+
+    // MARK: Updates
+
+    @objc private func checkForUpdates() {
+        updater.check(byHand: true)
+        // By hand, "nothing new" is said too.
+        updateChanges = updater.$status.dropFirst().first { $0 != .checking }.receive(on: DispatchQueue.main)
+            .sink { [weak self] status in
+                guard let self, status == .upToDate else { return }
+                NSApp.activate(ignoringOtherApps: true)
+                let alert = NSAlert()
+                alert.messageText = tr("mac.update.latest", self.updater.version)
+                alert.addButton(withTitle: tr("common.ok"))
+                alert.runModal()
+            }
+    }
+
+    @objc private func installUpdate() {
+        if let release = updater.release { updater.install(release) }
+    }
+
+    private func offerUpdate(_ release: Updater.Release) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.icon = NSApp.applicationIconImage
+        alert.messageText = tr("mac.update.available", release.version)
+        alert.informativeText = tr("mac.update.availableBody", updater.version)
+        alert.addButton(withTitle: tr("mac.update.install"))
+        alert.addButton(withTitle: tr("mac.update.later"))
+        alert.addButton(withTitle: tr("mac.update.notes"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: updater.install(release)
+        case .alertThirdButtonReturn: NSWorkspace.shared.open(release.page)
+        default: break
+        }
+    }
+
+    private func updateFailed(_ error: Error, _ release: Updater.Release?) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = tr(release == nil ? "mac.update.checkFailed" : "mac.update.failed")
+        alert.informativeText = describe(error) + (release == nil ? "" : "\n\n" + tr("mac.update.manual"))
+        alert.addButton(withTitle: tr("mac.update.openPage"))
+        alert.addButton(withTitle: tr("common.cancel"))
+        if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(release?.page ?? Updater.downloads) }
     }
 
     private func showDictationProblem(_ problem: Dictation.Problem) {
@@ -242,9 +332,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             if alert.runModal() == .alertFirstButtonReturn { model.openMicrophoneSettings() }
             return
         case .noMicrophone:
-            alert.messageText = tr("mac.dictation.noMic")
+            alert.messageText = tr("dictation.noMic")
         case let .failed(error):
-            alert.messageText = tr("mac.dictation.failed")
+            alert.messageText = tr("dictation.failed")
             alert.informativeText = describe(error)
         }
         alert.addButton(withTitle: tr("common.ok"))
@@ -291,7 +381,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func showSettings(_ sender: Any?) {
         if settingsWindow == nil {
-            let view = SettingsView(model: model, router: router, onShowWelcome: { [weak self] in self?.showWelcome() })
+            let view = SettingsView(model: model, updater: updater, router: router,
+                                    onShowWelcome: { [weak self] in self?.showWelcome() })
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 620),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                                   backing: .buffered, defer: false)
@@ -333,6 +424,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         let app = NSMenu()
         app.addItem(withTitle: tr("settings.about"), action: #selector(showAbout), keyEquivalent: "").target = self
+        app.addItem(withTitle: tr("mac.update.check"), action: #selector(checkForUpdates), keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: tr("common.settings"), action: #selector(showSettings(_:)), keyEquivalent: ",").target = self
         app.addItem(.separator())

@@ -31,6 +31,25 @@
         </Grid>
       </Border>
 
+      <TextBlock Text="{DynamicResource dictation.title}" Style="{DynamicResource SectionTitle}" Margin="0,18,0,8"/>
+      <Border Style="{DynamicResource SettingCard}">
+        <StackPanel>
+          <CheckBox x:Name="DictationSwitch" Style="{DynamicResource ToggleSwitch}" Click="DictationChanged">
+            <TextBlock Text="{DynamicResource dictation.toggle}" TextWrapping="Wrap"/>
+          </CheckBox>
+          <StackPanel x:Name="DictationOptions" Margin="0,12,0,0">
+            <TextBlock Text="{DynamicResource dictation.language}" Margin="0,0,0,6"/>
+            <WrapPanel x:Name="DictationLanguages"/>
+            <TextBlock Text="{DynamicResource dictation.alphabet}" Margin="0,10,0,6"/>
+            <WrapPanel x:Name="DictationAlphabets"/>
+            <TextBlock x:Name="HoldSentence" Margin="0,14,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="HandsFreeSentence" Margin="0,8,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+          <TextBlock Style="{DynamicResource Subtle}" FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap" Text="{DynamicResource dictation.note}"/>
+          <TextBlock x:Name="DictationNote" Style="{DynamicResource Subtle}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
       <TextBlock Text="{DynamicResource win.settings.startupSection}" Style="{DynamicResource SectionTitle}" Margin="0,18,0,8"/>
       <Border Style="{DynamicResource SettingCard}">
         <CheckBox x:Name="StartupSwitch" Style="{DynamicResource ToggleSwitch}" Click="StartupChanged">

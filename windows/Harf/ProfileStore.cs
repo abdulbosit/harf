@@ -94,6 +94,27 @@ namespace Harf
             set => Write("DidShowWelcome", value ? "1" : "0");
         }
 
+        /// Holding right Ctrl dictates. On unless switched off.
+        public static bool DictationOn
+        {
+            get => Read("DictationOn") != "0";
+            set => Write("DictationOn", value ? "1" : "0");
+        }
+
+        /// "auto", "uz", "en" or "ru"; null before it is chosen.
+        public static string DictationLanguage
+        {
+            get => Read("DictationLanguage");
+            set => Write("DictationLanguage", value);
+        }
+
+        /// How dictated Uzbek is written: "latin", "cyrillic" or "new"; null before it is chosen.
+        public static string DictationAlphabet
+        {
+            get => Read("DictationAlphabet");
+            set => Write("DictationAlphabet", value);
+        }
+
         public static bool StartWithWindows
         {
             get
