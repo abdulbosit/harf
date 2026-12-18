@@ -15,7 +15,7 @@
     <!-- made by icon/make-icons.sh -->
     <ApplicationIcon>..\..\icon\Harf.ico</ApplicationIcon>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>Harf</Product>
     <AssemblyTitle>Harf</AssemblyTitle>
     <Description>Type Uzbek Cyrillic and Latin on an English keyboard</Description>
